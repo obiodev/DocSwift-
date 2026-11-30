@@ -366,11 +366,11 @@
     "summary": {
       "title": "✓ En résumé",
       "items": [
-        "Vos fichiers sont traités et supprimés immédiatement, jamais stockés.",
-        "Plan gratuit : 5 conversions/jour · Plan Pro : illimité à partir de 4,99€/mois.",
-        "Vos CV et documents vous appartiennent à 100%.",
-        "Annulation de l'abonnement à tout moment, sans frais.",
-        "Données personnelles limitées à l'email (si connexion Google) et l'IP."
+        "DocSwift HR : présélection de CV par IA, le recruteur garde la décision.",
+        "Essai sans compte (5 CV) puis 14 jours d’essai : aucun prélèvement avant la fin de l’essai.",
+        "Formules HR de 49 € à 290 € HT par mois, sans engagement, résiliables à tout moment.",
+        "Les fichiers des CV sont effacés après analyse ; vos résultats restent les vôtres et sont supprimables.",
+        "Pour les CV de candidats, DocSwift est sous-traitant (art. 28 RGPD) : DPA sur demande."
       ]
     },
     "footer": {
@@ -383,7 +383,7 @@
     "title": "Page introuvable",
     "desc": "La page que vous cherchez n'existe pas ou a été déplacée.",
     "homeBtn": "Retour à l'accueil",
-    "toolsBtn": "Voir les outils"
+    "toolsBtn": "Essai gratuit DocSwift HR"
   },
   "error": {
     "title": "Une erreur est survenue",

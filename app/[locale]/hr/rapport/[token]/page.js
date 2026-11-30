@@ -2,6 +2,7 @@ import { notFound }        from "next/navigation";
 import { supabaseAdmin }   from "@/lib/supabase";
 import { normalizeCriteria } from "@/lib/hrCriteria";
 import PrintButton         from "./PrintButton";
+import { EXAMPLE_REPORT }  from "@/lib/hrReportExample";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,8 @@ const COPY = {
     empty: "Aucun candidat à afficher dans ce rapport.",
     footer: "Rapport anonymisé : aucune coordonnée de candidat n'y figure. L'analyse par IA est une aide à la décision ; chaque décision est prise par un recruteur.",
     by: "Généré avec DocSwift HR",
+    exampleBanner: "Exemple de rapport client avec des candidats fictifs. C'est ce que reçoit votre client quand vous partagez une shortlist.",
+    exampleCta: "Essayer avec vos CV →",
   },
   en: {
     dateLocale: "en-GB",
@@ -59,6 +62,8 @@ const COPY = {
     empty: "No candidates to show in this report.",
     footer: "Anonymised report: no candidate contact details are included. The AI analysis supports the decision; every decision is made by a recruiter.",
     by: "Generated with DocSwift HR",
+    exampleBanner: "Example client report with fictional candidates. This is what your client receives when you share a shortlist.",
+    exampleCta: "Try it with your CVs →",
   },
   ar: {
     dateLocale: "ar",
@@ -82,6 +87,8 @@ const COPY = {
     empty: "لا يوجد مرشحون لعرضهم في هذا التقرير.",
     footer: "تقرير مجهول الهوية: لا يتضمن أي بيانات اتصال للمرشحين. تحليل الذكاء الاصطناعي أداة مساعدة؛ كل قرار يتخذه مسؤول التوظيف.",
     by: "تم إنشاؤه باستخدام DocSwift HR",
+    exampleBanner: "نموذج لتقرير العميل بمرشحين وهميين. هذا ما يتلقاه عميلك عند مشاركة قائمة مختصرة.",
+    exampleCta: "جرّبه بسيرك الذاتية ←",
   },
 };
 
@@ -91,21 +98,27 @@ const VERDICT_COLOR = { met: "#059669", partial: "#D97706", missing: "#9CA3AF" }
 export default async function HrReportPage({ params }) {
   const { locale, token } = await params;
   const t = COPY[locale] ?? COPY.fr;
-  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound();
+  const isExample = token === "exemple";
+  if (!isExample && !/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound();
 
-  const { data: job } = await supabaseAdmin
-    .from("hr_jobs")
-    .select("id, title, criteria, share_company, shared_at")
-    .eq("share_token", token)
-    .maybeSingle();
-  if (!job) notFound();
+  let job, rows;
+  if (isExample) {
+    ({ job, rows } = EXAMPLE_REPORT);
+  } else {
+    ({ data: job } = await supabaseAdmin
+      .from("hr_jobs")
+      .select("id, title, criteria, share_company, shared_at")
+      .eq("share_token", token)
+      .maybeSingle());
+    if (!job) notFound();
 
-  const { data: rows } = await supabaseAdmin
-    .from("hr_cv_analyses")
-    .select("id, score, status, strengths, weaknesses, summary, criteria_results, decision, decision_note")
-    .eq("job_id", job.id)
-    .in("status", ["recommended", "consider", "rejected"])
-    .order("score", { ascending: false, nullsFirst: false });
+    ({ data: rows } = await supabaseAdmin
+      .from("hr_cv_analyses")
+      .select("id, score, status, strengths, weaknesses, summary, criteria_results, decision, decision_note")
+      .eq("job_id", job.id)
+      .in("status", ["recommended", "consider", "rejected"])
+      .order("score", { ascending: false, nullsFirst: false }));
+  }
 
   const criteria  = normalizeCriteria(job.criteria);
   const analysed  = (rows ?? []).filter((r) => r.decision !== "rejected");
@@ -118,6 +131,12 @@ export default async function HrReportPage({ params }) {
     <div dir={locale === "ar" ? "rtl" : "ltr"} style={{ minHeight: "100vh", background: "#F3F4F6", color: "#111827", fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
       <style>{`@media print { .no-print { display:none!important } body { background:#fff } .card { break-inside: avoid; box-shadow:none!important } }`}</style>
       <div style={{ maxWidth: 880, margin: "0 auto", padding: "32px 16px 48px" }}>
+        {isExample && (
+          <div className="no-print" style={{ background: "#FFF7ED", border: "1px solid #FDBA74", color: "#9A3412", borderRadius: 12, padding: "12px 16px", marginBottom: 20, fontSize: 14 }}>
+            {t.exampleBanner}{" "}
+            <a href={`${locale === "fr" ? "" : `/${locale}`}/hr/essai-gratuit`} style={{ color: "#C2410C", fontWeight: 800 }}>{t.exampleCta}</a>
+          </div>
+        )}
 
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
           <div>

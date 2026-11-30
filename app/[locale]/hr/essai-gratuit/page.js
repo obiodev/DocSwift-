@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { useLocale } from "next-intl";
+import { track } from "@/lib/analytics";
 
 const MAX_CVS = 5;
 
@@ -175,6 +176,7 @@ export default function HrTrialPage() {
     if (!files.length) { setError(t.errNoCv); return; }
 
     setScreening(true);
+    track("trial_started", { cvs: files.length, sample: files.some(f => f.name.startsWith("candidat-exemple")) });
     try {
       const fd = new FormData();
       fd.append("jobTitle", jobTitle);
@@ -186,6 +188,7 @@ export default function HrTrialPage() {
       const data = await r.json();
       if (!r.ok) { setError(data.message ?? t.errAnalysis); return; }
       setResults(data);
+      track("trial_completed", { ok: (data.results ?? []).filter(x => x.status !== "error").length, errors: (data.results ?? []).filter(x => x.status === "error").length });
     } catch {
       setError(t.errNetwork);
     } finally {
@@ -205,6 +208,7 @@ export default function HrTrialPage() {
       });
       if (!r.ok) { setLeadError(t.errRetry); return; }
       setUnlocked(true);
+      track("lead_submitted");
     } catch {
       setLeadError(t.errNetwork);
     } finally {

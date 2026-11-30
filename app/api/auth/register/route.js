@@ -4,6 +4,7 @@ import bcrypt               from "bcryptjs";
 import { supabaseAdmin }    from "@/lib/supabase";
 import { sendVerificationEmail } from "@/lib/email";
 import { getClientIp }      from "@/lib/clientIp";
+import { safeRelativePath } from "@/lib/safePath";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,7 +30,9 @@ export async function POST(request) {
       return NextResponse.json({ error: "Trop de tentatives. Réessayez dans une heure." }, { status: 429 });
     }
 
-    const { name, email: rawEmail, password } = await request.json();
+    const { name, email: rawEmail, password, callbackUrl: rawCb, locale: rawLocale } = await request.json();
+    const callbackUrl = safeRelativePath(rawCb);
+    const locale      = ["fr", "en", "ar"].includes(rawLocale) ? rawLocale : "fr";
     const email = String(rawEmail ?? "").toLowerCase().trim();
 
     // ── Validation ───────────────────────────────────────────────────────
@@ -68,7 +71,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Erreur lors de la création du compte." }, { status: 500 });
     }
 
-    await sendVerificationEmail({ email, name: name.trim(), token: verify_token });
+    await sendVerificationEmail({ email, name: name.trim(), token: verify_token, callbackUrl, locale });
 
     return NextResponse.json(GENERIC_OK);
 

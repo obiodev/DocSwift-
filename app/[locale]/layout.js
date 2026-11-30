@@ -8,20 +8,20 @@ const BASE_URL = process.env.NEXTAUTH_URL ?? "https://getdocswift.com";
 
 const META = {
   fr: {
-    title: "DocSwift — Documents intelligents pour professionnels",
-    description: "DocSwift regroupe deux produits : DocSwift Academic (conversion PDF, CV Builder, chat IA) et DocSwift HR (analyse de CVs par IA pour recruteurs).",
+    title: "DocSwift HR — Tri de CV par IA pour recruteurs et cabinets",
+    description: "DocSwift HR classe vos candidatures par IA selon vos critères, avec un score expliqué pour chaque candidat. Le recruteur garde la décision.",
     locale: "fr_FR",
     canonical: BASE_URL,
   },
   en: {
-    title: "DocSwift — Smart documents for professionals",
-    description: "DocSwift brings together two products: DocSwift Academic (PDF conversion, resume builder, AI chat) and DocSwift HR (AI resume screening for recruiters).",
+    title: "DocSwift HR — AI CV screening for recruiters and agencies",
+    description: "DocSwift HR ranks your applicants with AI against your own criteria, with an explained score for each candidate. The recruiter keeps the decision.",
     locale: "en_US",
     canonical: `${BASE_URL}/en`,
   },
   ar: {
-    title: "DocSwift — مستندات ذكية للمحترفين",
-    description: "يجمع DocSwift بين منتجين: DocSwift Academic (تحويل PDF، منشئ السيرة الذاتية، دردشة بالذكاء الاصطناعي) وDocSwift HR (تحليل السير الذاتية بالذكاء الاصطناعي للمجندين).",
+    title: "DocSwift HR — فرز السير الذاتية بالذكاء الاصطناعي للمجندين",
+    description: "يرتب DocSwift HR المترشحين بالذكاء الاصطناعي وفق معاييرك، مع تقييم مُعلَّل لكل مرشح. القرار يبقى للمسؤول عن التوظيف.",
     locale: "ar_SA",
     canonical: `${BASE_URL}/ar`,
   },

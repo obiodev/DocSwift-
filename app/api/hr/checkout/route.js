@@ -3,6 +3,7 @@ import Stripe                from "stripe";
 import { getServerSession } from "next-auth";
 import { authOptions }      from "@/lib/auth";
 import { HR_PLANS }         from "@/lib/hrSubscription";
+import { trackServer }      from "@/lib/analyticsServer";
 
 // Prix Stripe HR — un Price récurrent mensuel par plan (créés séparément dans Stripe)
 const HR_PRICES = {
@@ -49,5 +50,6 @@ export async function POST(request) {
     metadata,
   });
 
+  await trackServer("checkout_opened", { plan }, request);
   return NextResponse.json({ url: checkoutSession.url });
 }

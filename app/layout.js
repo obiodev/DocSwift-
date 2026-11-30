@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SessionProviderWrapper from "./SessionProviderWrapper";
+import Analytics from "../components/Analytics";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -10,10 +11,10 @@ const BASE_URL = process.env.NEXTAUTH_URL ?? "https://getdocswift.com";
 export const metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "DocSwift — L'assistant PDF intelligent pour les professionnels",
+    default: "DocSwift HR — Tri de CV par IA pour recruteurs et cabinets",
     template: "%s | DocSwift",
   },
-  description: "DocSwift analyse 100 CVs en 2 minutes, extrait les clauses de vos contrats et traite tous vos PDFs. Solution B2B pour PME, cabinets RH et avocats.",
+  description: "DocSwift HR classe vos candidatures par IA selon vos critères, avec un score expliqué critère par critère. Le recruteur garde la décision. Pour cabinets de recrutement, recruteurs indépendants et PME.",
   keywords: [
     // FR — PDF tools
     "outils PDF gratuits", "convertir PDF en Word", "compresser PDF", "fusionner PDF", "diviser PDF",
@@ -42,8 +43,8 @@ export const metadata = {
     googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
   },
   openGraph: {
-    title: "DocSwift — L'assistant PDF intelligent pour les professionnels",
-    description: "Analysez 100 CVs en 2 minutes. Extrayez des clauses contractuelles. Gérez tous vos documents PDF. Pour PME, cabinets RH et avocats.",
+    title: "DocSwift HR — Tri de CV par IA pour recruteurs et cabinets",
+    description: "Classez vos candidatures selon vos critères, avec un score justifié pour chaque candidat. Essai gratuit sans compte.",
     siteName: "DocSwift",
     url: BASE_URL,
     type: "website",
@@ -54,14 +55,14 @@ export const metadata = {
         url: `${BASE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "DocSwift — Assistant PDF intelligent B2B",
+        alt: "DocSwift HR — Tri de CV par IA",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "DocSwift — Analysez 100 CVs en 2 minutes",
-    description: "L'assistant PDF intelligent pour les professionnels. DocSwift HR, DocSwift AI, PDF Essentials.",
+    title: "DocSwift HR — Tri de CV par IA pour recruteurs",
+    description: "Classez vos candidatures selon vos critères, avec un score justifié pour chaque candidat.",
     images: [`${BASE_URL}/og-image.png`],
     creator: "@docswift",
   },
@@ -93,7 +94,7 @@ const jsonLd = {
         "width": 200,
         "height": 60,
       },
-      "description": "L'assistant PDF intelligent pour les professionnels. Analyse de CVs par IA, extraction de clauses et gestion de documents PDF.",
+      "description": "Éditeur de DocSwift HR, logiciel de tri de CV par IA pour recruteurs et cabinets de recrutement.",
       "sameAs": [],
     },
     {
@@ -101,7 +102,7 @@ const jsonLd = {
       "@id": `${BASE_URL}/#website`,
       "url": BASE_URL,
       "name": "DocSwift",
-      "description": "Assistant PDF intelligent B2B — Analyse de CVs, extraction de clauses, outils PDF",
+      "description": "Tri de CV par IA pour recruteurs, et outils PDF gratuits",
       "publisher": { "@id": `${BASE_URL}/#organization` },
       "inLanguage": ["fr-FR", "en-US", "ar-SA"],
       "potentialAction": {
@@ -113,26 +114,15 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication",
       "@id": `${BASE_URL}/#software`,
-      "name": "DocSwift",
+      "name": "DocSwift HR",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "url": BASE_URL,
-      "description": "Plateforme B2B d'analyse de CVs par IA et de gestion de documents PDF pour PME, cabinets RH et avocats.",
+      "url": `${BASE_URL}/hr`,
+      "description": "Tri de CV par IA pour recruteurs et cabinets : critères pondérés, score expliqué, décision humaine.",
       "offers": [
-        {
-          "@type": "Offer",
-          "name": "Free",
-          "price": "0",
-          "priceCurrency": "EUR",
-          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "0", "priceCurrency": "EUR", "unitCode": "MON" },
-        },
-        {
-          "@type": "Offer",
-          "name": "Pro",
-          "price": "9.99",
-          "priceCurrency": "EUR",
-          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.99", "priceCurrency": "EUR", "unitCode": "MON" },
-        },
+        { "@type": "Offer", "name": "Solo",    "price": "49",  "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Cabinet", "price": "129", "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Volume",  "price": "290", "priceCurrency": "EUR" },
       ],
     },
     {
@@ -147,7 +137,7 @@ const jsonLd = {
         {
           "@type": "Question",
           "name": "Les données de mes candidats sont-elles sécurisées ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Le fichier PDF est effacé dès la fin de son analyse. Seuls le score et la synthèse restent dans votre espace, et vous pouvez les supprimer à tout moment." },
+          "acceptedAnswer": { "@type": "Answer", "text": "Le fichier du CV est effacé dès la fin de son analyse. Seuls le score et la synthèse restent dans votre espace, et vous pouvez les supprimer à tout moment." },
         },
         {
           "@type": "Question",
@@ -172,6 +162,7 @@ export default function RootLayout({ children }) {
         <SessionProviderWrapper>
           {children}
         </SessionProviderWrapper>
+        <Analytics />
       </body>
     </html>
   );

@@ -22,6 +22,8 @@ export default function NotFound() {
       textAlign: "center",
       padding: 24,
     }}>
+      <title>{t('title')}</title>
+      <meta name="robots" content="noindex" />
       <div style={{ fontSize: 80, lineHeight: 1 }}>📄</div>
       <div style={{ fontSize: "clamp(64px,10vw,120px)", fontWeight: 900, color: "#1E2733", letterSpacing: -4, lineHeight: 1 }}>404</div>
       <h1 style={{ fontSize: "clamp(20px,3vw,28px)", fontWeight: 800, letterSpacing: -0.5, margin: "0 0 8px" }}>
@@ -38,7 +40,7 @@ export default function NotFound() {
           {t('homeBtn')}
         </button>
         <button
-          onClick={() => router.push(`${localePrefix}/tools`)}
+          onClick={() => router.push(`${localePrefix}/hr/essai-gratuit`)}
           style={{ background: "none", color: "#8892AA", border: "1px solid #1E2733", padding: "12px 28px", borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: "pointer" }}
         >
           {t('toolsBtn')}

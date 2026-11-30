@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback, Fragment } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { useLocale } from "next-intl";
+import { track } from "@/lib/analytics";
 
 const COPY = {
   fr: {
@@ -408,6 +409,7 @@ export default function HrDashboardPage() {
 
   const startCheckout = async (plan) => {
     setCheckoutLoading(plan);
+    track("plan_clicked", { plan, from: "dashboard", logged_in: true });
     try {
       const r = await fetch("/api/hr/checkout", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ plan }) });
       const data = await r.json();
