@@ -2,6 +2,7 @@ import { NextResponse }  from "next/server";
 import Stripe            from "stripe";
 import { supabaseAdmin } from "@/lib/supabase";
 import { HR_PLAN_QUOTAS } from "@/lib/hrSubscription";
+import { trackServer }   from "@/lib/analyticsServer";
 import {
   sendHrSubscriptionConfirmEmail,
   sendHrPaymentFailedEmail,
@@ -69,6 +70,7 @@ export async function POST(request) {
         stripeCustomerId: s.customer, stripeSubscriptionId: s.subscription,
         periodEnd: null, resetUsage: true,
       });
+      await trackServer("subscription_created", { plan });
 
       if (email) {
         const { data: user } = await supabaseAdmin?.from("users").select("name").eq("email", email).maybeSingle() ?? {};

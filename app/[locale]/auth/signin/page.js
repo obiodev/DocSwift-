@@ -3,6 +3,7 @@ import { useState } from "react";
 import { signIn }   from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
+import { track } from "@/lib/analytics";
 
 const CSS = `
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
@@ -13,6 +14,21 @@ const CSS = `
   .tab-btn.active { color:#F0F4FF!important; border-bottom:2px solid #3B82F6; }
   .tab-btn { transition:all .15s; }
 `;
+
+const SUBTITLE = {
+  fr: "Vos documents, plus simples",
+  en: "Your documents, made simpler",
+  ar: "مستنداتك، بشكل أبسط",
+};
+const SUBTITLE_HR = {
+  fr: "Tri de CV par IA pour recruteurs et cabinets",
+  en: "AI CV screening for recruiters and agencies",
+  ar: "فرز السير الذاتية بالذكاء الاصطناعي للمجندين ومكاتب التوظيف",
+};
+
+function wasOnHr() {
+  try { return typeof window !== "undefined" && localStorage.getItem("ds_hr") === "1"; } catch { return false; }
+}
 
 function safeCallback(raw, fallback) {
   if (!raw || typeof window === "undefined") return fallback;
@@ -29,10 +45,15 @@ export default function SignInPage() {
   const router       = useRouter();
   const locale       = useLocale();
   const searchParams = useSearchParams();
-  const defaultCb    = locale === "fr" ? "/dashboard" : `/${locale}/dashboard`;
   const rawCb        = searchParams.get("callbackUrl") || "";
+  // HR mode: the visitor comes from DocSwift HR (callback to /hr…) or has browsed HR pages
+  const cameFromHr   = /\/hr(\/|$|\?)/.test(decodeURIComponent(rawCb)) || (!rawCb && wasOnHr());
+  const defaultCb    = cameFromHr
+    ? (locale === "fr" ? "/hr/dashboard" : `/${locale}/hr/dashboard`)
+    : (locale === "fr" ? "/dashboard" : `/${locale}/dashboard`);
   // Same-origin only (NextAuth passes absolute URLs) — prevents open redirect to phishing pages
   const callbackUrl  = safeCallback(rawCb, defaultCb);
+  const hr           = cameFromHr;
   const verified     = searchParams.get("verified");
 
   const [tab, setTab]           = useState("signin");   // signin | signup
@@ -63,11 +84,12 @@ export default function SignInPage() {
     setError(""); setSuccess("");
     if (password !== confirm) { setError("Les mots de passe ne correspondent pas."); return; }
     setLoading(true);
+    track("signup_submitted", { hr });
     try {
       const r = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email: email.trim().toLowerCase(), password }),
+        body: JSON.stringify({ name, email: email.trim().toLowerCase(), password, callbackUrl, locale }),
       });
       const data = await r.json();
       setLoading(false);
@@ -79,20 +101,23 @@ export default function SignInPage() {
   };
 
   // ── Google ───────────────────────────────────────────────────────────────
-  const handleGoogle = () => signIn("google", { callbackUrl });
+  const handleGoogle = () => { track("google_clicked", { hr }); signIn("google", { callbackUrl }); };
 
   return (
     <div style={{ minHeight:"100vh", background:"#07090F", display:"flex", alignItems:"center", justifyContent:"center", padding:"24px", fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
       <style>{CSS}</style>
+      {hr && <style>{`.tab-btn.active{border-bottom-color:#F97316!important} .input-field:focus{border-color:#F97316!important;box-shadow:0 0 0 3px rgba(249,115,22,.15)!important}`}</style>}
 
       <div className="auth-card" style={{ width:"100%", maxWidth:420 }}>
 
         {/* Logo */}
         <div style={{ textAlign:"center", marginBottom:32 }}>
-          <div style={{ fontWeight:900, fontSize:28, letterSpacing:-1, cursor:"pointer" }} onClick={() => router.push(`${prefix}/`)}>
-            <bdi dir="ltr">Doc<span style={{ color:"#3B82F6" }}>Swift</span></bdi>
+          <div style={{ fontWeight:900, fontSize:28, letterSpacing:-1, cursor:"pointer" }} onClick={() => router.push(hr ? `${prefix}/hr` : `${prefix}/`)}>
+            {hr
+              ? <bdi dir="ltr">👥 Doc<span style={{ color:"#F97316" }}>Swift HR</span></bdi>
+              : <bdi dir="ltr">Doc<span style={{ color:"#3B82F6" }}>Swift</span></bdi>}
           </div>
-          <p style={{ color:"#6B7A99", fontSize:14, marginTop:6 }}>L'assistant PDF intelligent pour les professionnels</p>
+          <p style={{ color:"#6B7A99", fontSize:14, marginTop:6 }}>{(hr ? SUBTITLE_HR : SUBTITLE)[locale] ?? (hr ? SUBTITLE_HR : SUBTITLE).fr}</p>
         </div>
 
         {/* Card */}
@@ -146,7 +171,7 @@ export default function SignInPage() {
                   style={{ width:"100%", background:"#07090F", border:"1px solid #1E2733", borderRadius:9, padding:"11px 14px", color:"#F0F4FF", fontSize:14, boxSizing:"border-box", transition:"border-color .15s" }} />
               </div>
               <button type="submit" className="btn-primary" disabled={loading}
-                style={{ background:"linear-gradient(135deg,#3B82F6,#2563EB)", color:"#fff", border:"none", borderRadius:10, padding:"13px", fontSize:14, fontWeight:700, cursor:"pointer", transition:"all .2s", opacity:loading?0.6:1, marginTop:4 }}>
+                style={{ background: hr ? "linear-gradient(135deg,#F97316,#EA580C)" : "linear-gradient(135deg,#3B82F6,#2563EB)", color:"#fff", border:"none", borderRadius:10, padding:"13px", fontSize:14, fontWeight:700, cursor:"pointer", transition:"all .2s", opacity:loading?0.6:1, marginTop:4 }}>
                 {loading ? "Connexion…" : "Se connecter →"}
               </button>
             </form>

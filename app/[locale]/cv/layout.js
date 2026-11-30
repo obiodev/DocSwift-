@@ -1,3 +1,4 @@
+import HrBanner from "@/components/HrBanner";
 const BASE_URL      = "https://getdocswift.com";
 const LOCALE_PREFIX = { fr: "", en: "/en", ar: "/ar" };
 
@@ -148,5 +149,10 @@ export async function generateMetadata({ params }) {
 }
 
 export default function CvLayout({ children }) {
-  return children;
+  return (
+    <>
+      <HrBanner />
+      {children}
+    </>
+  );
 }

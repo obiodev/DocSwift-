@@ -1,12 +1,18 @@
 import { NextResponse }      from "next/server";
 import { supabaseAdmin }    from "@/lib/supabase";
 import { sendWelcomeEmail } from "@/lib/email";
+import { safeRelativePath } from "@/lib/safePath";
 
 export async function GET(request) {
-  const url   = new URL(request.url);
-  const token = url.searchParams.get("token") ?? "";
-  const base  = process.env.NEXTAUTH_URL ?? url.origin;
-  const fail  = NextResponse.redirect(`${base}/fr/auth/signin?verified=0`);
+  const url    = new URL(request.url);
+  const token  = url.searchParams.get("token") ?? "";
+  const base   = process.env.NEXTAUTH_URL ?? url.origin;
+  const locale = ["en", "ar"].includes(url.searchParams.get("l")) ? url.searchParams.get("l") : "fr";
+  // Where the visitor was heading before signing up (e.g. /hr/dashboard?plan=pro)
+  const cb     = safeRelativePath(url.searchParams.get("cb"));
+  const signin = (verified) =>
+    `${base}${locale === "fr" ? "" : `/${locale}`}/auth/signin?verified=${verified}${cb ? `&callbackUrl=${encodeURIComponent(cb)}` : ""}`;
+  const fail   = NextResponse.redirect(signin(0));
 
   if (!/^[a-f0-9]{64}$/.test(token)) return fail;
 
@@ -29,5 +35,5 @@ export async function GET(request) {
   }
 
   sendWelcomeEmail({ email: user.email, name: user.name }).catch(() => {});
-  return NextResponse.redirect(`${base}/fr/auth/signin?verified=1`);
+  return NextResponse.redirect(signin(1));
 }

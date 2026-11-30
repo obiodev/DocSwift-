@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLocale } from "next-intl";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
 import NewsletterForm from "../../../components/NewsletterForm";
+import { track } from "@/lib/analytics";
 
 const CSS = `
   @keyframes blob1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(40px,-60px) scale(1.1)} 66%{transform:translate(-30px,30px) scale(0.9)} }
@@ -47,6 +48,15 @@ const MOCKUP_DATA = [
   { name:"Julie Fontaine",  score:34, status:"rejected" },
 ];
 const STATUS_COLOR = { recommended:"#10B981", consider:"#F59E0B", rejected:"#EF4444" };
+
+const DEMO_VIDEO = process.env.NEXT_PUBLIC_HR_DEMO_VIDEO || "";
+function toEmbedUrl(url) {
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const vimeo = url.match(/vimeo\.com\/(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return url;
+}
 // Plan names (Solo, Cabinet, Volume) stay identical in every language.
 const PLANS = [
   { plan:"starter",  name:"Solo",     price:"49",  color:"#6B7A99", border:"#1E2733", bg:"#0D1117" },
@@ -95,6 +105,9 @@ const COPY = {
       details:"Voir détails",
       footer:"4 CVs analysés · Temps total : 1m 43s",
       export:"⬇️ Exporter CSV",
+      videoTitle:"La démo en 90 secondes",
+      reportCta:"Voir un exemple de rapport client →",
+      reportHint:"Ce que reçoit votre client quand vous partagez une shortlist (candidats fictifs).",
     },
     status: { recommended:"Recommandé", consider:"À considérer", rejected:"Non retenu" },
     pricing: {
@@ -134,7 +147,7 @@ const COPY = {
     },
     footer: {
       tagline:"© 2026 Motoko LLC — DocSwift HR. Recrutement assisté par IA.",
-      dashboard:"Dashboard", trial:"Essai gratuit", pricing:"Tarifs", legal:"Confidentialité & CGU",
+      dashboard:"Dashboard", trial:"Essai gratuit", pricing:"Tarifs", legal:"Confidentialité & CGU", compliance:"Conformité RGPD", tools:"Outils PDF gratuits", cv:"Créateur de CV", academic:"DocSwift Academic", other:"Nos autres outils :",
     },
   },
   en: {
@@ -177,6 +190,9 @@ const COPY = {
       details:"View details",
       footer:"4 CVs analyzed · Total time: 1m 43s",
       export:"⬇️ Export CSV",
+      videoTitle:"The 90-second demo",
+      reportCta:"See an example client report →",
+      reportHint:"What your client receives when you share a shortlist (fictional candidates).",
     },
     status: { recommended:"Recommended", consider:"To consider", rejected:"Not selected" },
     pricing: {
@@ -216,7 +232,7 @@ const COPY = {
     },
     footer: {
       tagline:"© 2026 Motoko LLC — DocSwift HR. AI-assisted recruiting.",
-      dashboard:"Dashboard", trial:"Free trial", pricing:"Pricing", legal:"Privacy & Terms",
+      dashboard:"Dashboard", trial:"Free trial", pricing:"Pricing", legal:"Privacy & Terms", compliance:"GDPR compliance", tools:"Free PDF tools", cv:"CV builder", academic:"DocSwift Academic", other:"Our other tools:",
     },
   },
   ar: {
@@ -259,6 +275,9 @@ const COPY = {
       details:"عرض التفاصيل",
       footer:"4 سير ذاتية تم تحليلها · الوقت الإجمالي: 1m 43s",
       export:"⬇️ تصدير CSV",
+      videoTitle:"العرض التوضيحي في 90 ثانية",
+      reportCta:"شاهد نموذجًا لتقرير العميل ←",
+      reportHint:"ما يتلقاه عميلك عند مشاركة قائمة مختصرة (مرشحون وهميون).",
     },
     status: { recommended:"موصى به", consider:"يستحق النظر", rejected:"غير مقبول" },
     pricing: {
@@ -298,7 +317,7 @@ const COPY = {
     },
     footer: {
       tagline:"© 2026 Motoko LLC — DocSwift HR. توظيف بمساعدة الذكاء الاصطناعي.",
-      dashboard:"لوحة التحكم", trial:"تجربة مجانية", pricing:"الأسعار", legal:"الخصوصية والشروط",
+      dashboard:"لوحة التحكم", trial:"تجربة مجانية", pricing:"الأسعار", legal:"الخصوصية والشروط", compliance:"الامتثال لـ RGPD", tools:"أدوات PDF مجانية", cv:"منشئ السيرة الذاتية", academic:"DocSwift Academic", other:"أدواتنا الأخرى:",
     },
   },
 };
@@ -317,6 +336,7 @@ export default function HrLanding() {
   const go = (path) => router.push(`${localePrefix}${path}`);
 
   const handleSubscribe = async (plan) => {
+    track("plan_clicked", { plan, from: "landing", logged_in: !!session });
     // Keep the chosen plan through login: the dashboard resumes checkout from ?plan=
     if (!session) { signIn(undefined, { callbackUrl: `${localePrefix}/hr/dashboard?plan=${plan}` }); return; }
     setCheckoutLoading(plan);
@@ -483,6 +503,28 @@ export default function HrLanding() {
               <button style={{ background:"rgba(16,185,129,.1)",color:"#10B981",border:"1px solid rgba(16,185,129,.25)",padding:"7px 16px",borderRadius:8,fontSize:13,cursor:"pointer",fontWeight:700 }}>{t.demo.export}</button>
             </div>
           </div>
+
+          {/* Example client report (real report page, fictional candidates) */}
+          <div style={{ textAlign:"center",marginTop:28 }}>
+            <a href={`${localePrefix}/hr/rapport/exemple`} target="_blank" rel="noopener"
+              style={{ display:"inline-block",background:"rgba(249,115,22,.1)",border:"1px solid rgba(249,115,22,.3)",color:"#FB923C",padding:"12px 22px",borderRadius:12,fontSize:15,fontWeight:700,textDecoration:"none" }}>
+              {t.demo.reportCta}
+            </a>
+            <p style={{ color:"#4B5563",fontSize:13,margin:"8px 0 0" }}>{t.demo.reportHint}</p>
+          </div>
+
+          {/* Demo video: shown once NEXT_PUBLIC_HR_DEMO_VIDEO is set (YouTube, Vimeo or .mp4 URL) */}
+          {DEMO_VIDEO && (
+            <div style={{ marginTop:48 }}>
+              <h3 style={{ textAlign:"center",fontSize:22,fontWeight:800,margin:"0 0 16px" }}>{t.demo.videoTitle}</h3>
+              <div style={{ position:"relative",paddingTop:"56.25%",borderRadius:16,overflow:"hidden",border:"1px solid #1E2733",background:"#0D1117" }}>
+                {/\.mp4($|\?)/i.test(DEMO_VIDEO)
+                  ? <video src={DEMO_VIDEO} controls preload="metadata" onPlay={() => track("demo_played")} style={{ position:"absolute",inset:0,width:"100%",height:"100%" }} />
+                  : <iframe src={toEmbedUrl(DEMO_VIDEO)} title={t.demo.videoTitle} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy"
+                      style={{ position:"absolute",inset:0,width:"100%",height:"100%",border:0 }} />}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -583,8 +625,15 @@ export default function HrLanding() {
             <a href={`${localePrefix}/hr/dashboard`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.dashboard}</a>
             <a href={`${localePrefix}/hr/essai-gratuit`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.trial}</a>
             <a href="#pricing" style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.pricing}</a>
+            <a href={`${localePrefix}/conformite`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.compliance}</a>
             <a href={`${localePrefix}/terms`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.legal}</a>
           </div>
+        </div>
+        <div style={{ maxWidth:1200,margin:"20px auto 0",paddingTop:16,borderTop:"1px solid #121820",display:"flex",gap:18,flexWrap:"wrap",fontSize:12,color:"#4B5563" }}>
+          <span>{t.footer.other}</span>
+          <a href={`${localePrefix}/tools`} style={{ color:"#4B5563",textDecoration:"none" }}>{t.footer.tools}</a>
+          <a href={`${localePrefix}/cv`} style={{ color:"#4B5563",textDecoration:"none" }}>{t.footer.cv}</a>
+          <a href={`${localePrefix}/academic`} style={{ color:"#4B5563",textDecoration:"none" }}>{t.footer.academic}</a>
         </div>
       </footer>
     </div>
