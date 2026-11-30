@@ -31,7 +31,7 @@ export async function GET(request) {
 
   const views    = rows.filter((r) => r.event === "pageview");
   const isHrPath = (p) => /^\/(en\/|ar\/)?hr(\/|$)/.test(p ?? "");
-  const count    = (arr, key) => Object.entries(arr.reduce((m, r) => { const k = r[key] ?? "(direct)"; m[k] = (m[k] ?? 0) + 1; return m; }, {}))
+  const count    = (arr, key) => Object.entries(arr.reduce((m, r) => { const k = r[key] ?? (key === "referrer" ? "(accès direct)" : "(inconnu)"); m[k] = (m[k] ?? 0) + 1; return m; }, {}))
     .sort((a, b) => b[1] - a[1]).slice(0, 15).map(([name, n]) => ({ name, n }));
 
   const daily = {};
