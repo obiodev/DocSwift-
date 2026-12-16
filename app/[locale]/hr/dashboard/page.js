@@ -490,6 +490,16 @@ export default function HrDashboardPage() {
 
   useEffect(() => { if (sessionStatus === "authenticated") loadJobs(); }, [sessionStatus, loadJobs]);
 
+  // Deep link from an ATS (Zoho note / field): /hr/dashboard?job=<id>
+  const deepLinkDone = useRef(false);
+  useEffect(() => {
+    if (jobsLoading || deepLinkDone.current) return;
+    deepLinkDone.current = true;
+    const id = new URLSearchParams(window.location.search).get("job");
+    const job = id && jobs.find(j => j.id === id);
+    if (job) openJob(job);
+  }, [jobsLoading, jobs]);
+
   // ── Poll results ────────────────────────────────────────────────────────
   const startPolling = useCallback((jobId) => {
     const timer = setInterval(async () => {
@@ -721,6 +731,9 @@ export default function HrDashboardPage() {
           👥 <bdi dir="ltr">Doc<span style={{ color:"#F97316" }}>Swift HR</span></bdi>
         </a>
         <div style={{ display:"flex",alignItems:"center",gap:14,fontSize:13,color:"#6B7A99" }}>
+          <a href={`${localePrefix}/hr/dashboard/integrations`} style={{ color:"#C0CBE0",textDecoration:"none",fontWeight:600 }}>
+            🔌 {locale === "en" ? "Integrations" : locale === "ar" ? "التكاملات" : "Intégrations"}
+          </a>
           <span>{session.user?.email}</span>
           <a href={`${localePrefix}/hr`} style={{ color:"#4B5563",textDecoration:"none" }} title={t.backToSite}>↗</a>
         </div>

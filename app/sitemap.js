@@ -8,6 +8,7 @@ const PUBLIC_PAGES = [
   { path: "/academic",         changeFrequency: "weekly",  priority: 0.9  },
   { path: "/hr",                changeFrequency: "weekly",  priority: 0.9  },
   { path: "/hr/essai-gratuit", changeFrequency: "weekly",  priority: 0.85 },
+  { path: "/hr/integrations",  changeFrequency: "monthly", priority: 0.7  },
   { path: "/tools",            changeFrequency: "weekly",  priority: 0.85 },
   { path: "/cv",               changeFrequency: "monthly", priority: 0.8  },
   { path: "/terms",            changeFrequency: "yearly",  priority: 0.2  },
