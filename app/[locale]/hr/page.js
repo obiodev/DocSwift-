@@ -359,6 +359,7 @@ export default function HrLanding() {
         <div className="nav-links" style={{ display:"flex",gap:28,alignItems:"center" }}>
           <a href={`${localePrefix}/hr/essai-gratuit`} className="nav-link" style={{ color:"#8892AA",textDecoration:"none",fontSize:14 }}>{t.nav.trial}</a>
           <a href="#pricing" className="nav-link" style={{ color:"#8892AA",textDecoration:"none",fontSize:14 }}>{t.nav.pricing}</a>
+          <a href={`${localePrefix}/hr/integrations`} className="nav-link" style={{ color:"#8892AA",textDecoration:"none",fontSize:14 }}>{locale === "en" ? "Integrations" : locale === "ar" ? "التكاملات" : "Intégrations"}</a>
           <LanguageSwitcher />
           {session
             ? <button className="btn-primary" onClick={() => go("/hr/dashboard")} style={{ background:"#F97316",color:"#fff",padding:"9px 22px",borderRadius:8,fontSize:14,fontWeight:700,border:"none",cursor:"pointer" }}>{t.nav.dashboard}</button>
@@ -625,6 +626,7 @@ export default function HrLanding() {
             <a href={`${localePrefix}/hr/dashboard`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.dashboard}</a>
             <a href={`${localePrefix}/hr/essai-gratuit`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.trial}</a>
             <a href="#pricing" style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.pricing}</a>
+            <a href={`${localePrefix}/hr/integrations`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{locale === "en" ? "Integrations" : locale === "ar" ? "التكاملات" : "Intégrations"}</a>
             <a href={`${localePrefix}/conformite`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.compliance}</a>
             <a href={`${localePrefix}/terms`} style={{ color:"#6B7A99",textDecoration:"none",fontSize:13 }}>{t.footer.legal}</a>
           </div>
