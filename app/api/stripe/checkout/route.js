@@ -3,10 +3,11 @@ import Stripe               from "stripe";
 import { getServerSession } from "next-auth";
 import { authOptions }      from "@/lib/auth";
 
-// Prix Stripe
-const PRICES = {
-  regular: process.env.STRIPE_PRICE_ID         ?? "price_1TnnLEHOgcCONmC6KVui17E1",
-  promo:   process.env.STRIPE_PRICE_ID_PROMO   ?? "price_1TnnLIHOgcCONmC6N8QqwnHL",
+// Prix Stripe (Academic Pro) — configurés uniquement par variables d'environnement.
+// Pas d'identifiant codé en dur : un prix manquant doit se voir, pas facturer un ancien prix.
+const PRICE_ENV = {
+  regular: "STRIPE_PRICE_ID",
+  promo:   "STRIPE_PRICE_ID_PROMO",
 };
 
 export async function POST(request) {
@@ -26,8 +27,16 @@ export async function POST(request) {
     plan = body.plan === "promo" ? "promo" : "regular";
   } catch { /* no body */ }
 
+  const priceId = process.env[PRICE_ENV[plan]];
+  if (!priceId || !/^price_[A-Za-z0-9]+$/.test(priceId)) {
+    console.error(`[stripe/checkout] ${PRICE_ENV[plan]} is not configured`);
+    return NextResponse.json({
+      error:   "PRICE_NOT_CONFIGURED",
+      message: "Le paiement est momentanément indisponible (configuration du prix manquante). Réessayez plus tard.",
+    }, { status: 500 });
+  }
+
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  const priceId = PRICES[plan];
 
   const metadata = { userEmail: session.user.email };
   if (affiliateCode) metadata.affiliateCode = affiliateCode;

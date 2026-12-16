@@ -41,37 +41,66 @@ export async function POST(request) {
     if (!password || password.length < 8) return NextResponse.json({ error: "Mot de passe trop court (8 caractères min)." }, { status: 400 });
 
     // ── Check duplicate ───────────────────────────────────────────────────
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: lookupErr } = await supabaseAdmin
       .from("users")
-      .select("id")
+      .select("id, provider, email_verified")
       .eq("email", email)
       .maybeSingle();
+    if (lookupErr) {
+      console.error("Register lookup error:", lookupErr);
+      return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
+    }
 
-    if (existing) return NextResponse.json(GENERIC_OK);
+    // Verified account, or one created with Google: nothing to send, same answer
+    if (existing && (existing.email_verified || existing.provider !== "credentials")) {
+      return NextResponse.json(GENERIC_OK);
+    }
 
-    // ── Hash password + verification token ────────────────────────────────
+    // ── Hash password + fresh verification token ──────────────────────────
     const password_hash  = await bcrypt.hash(password, 12);
     const verify_token   = crypto.randomBytes(32).toString("hex");
     const verify_expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-    const { error: insertErr } = await supabaseAdmin
-      .from("users")
-      .insert({
-        name: name.trim(),
-        email,
-        password_hash,
-        provider: "credentials",
-        email_verified: false,
-        verify_token,
-        verify_expires,
-      });
-
-    if (insertErr) {
-      console.error("Register insert error:", insertErr);
-      return NextResponse.json({ error: "Erreur lors de la création du compte." }, { status: 500 });
+    if (existing) {
+      // Unverified account (e.g. the first email never arrived): a new link replaces the
+      // old one. The password is the one just chosen; the account still cannot sign in
+      // before the link sent to this address is clicked.
+      const { error: updErr } = await supabaseAdmin
+        .from("users")
+        .update({ name: name.trim(), password_hash, verify_token, verify_expires })
+        .eq("id", existing.id)
+        .eq("email_verified", false);
+      if (updErr) {
+        console.error("Register update error:", updErr);
+        return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
+      }
+    } else {
+      const { error: insertErr } = await supabaseAdmin
+        .from("users")
+        .insert({
+          name: name.trim(),
+          email,
+          password_hash,
+          provider: "credentials",
+          email_verified: false,
+          verify_token,
+          verify_expires,
+        });
+      if (insertErr) {
+        console.error("Register insert error:", insertErr);
+        return NextResponse.json({ error: "Erreur lors de la création du compte." }, { status: 500 });
+      }
     }
 
-    await sendVerificationEmail({ email, name: name.trim(), token: verify_token, callbackUrl, locale });
+    // Same answer for a new and an unverified account: nothing reveals which one it was.
+    // If the email fails, a new attempt with the same address sends a new link.
+    const sent = await sendVerificationEmail({ email, name: name.trim(), token: verify_token, callbackUrl, locale })
+      .catch((err) => { console.error("Register verification email failed:", err?.message); return false; });
+    if (!sent) {
+      return NextResponse.json({
+        error: "L'email de confirmation n'a pas pu être envoyé. Réessayez dans quelques minutes avec la même adresse.",
+      }, { status: 503 });
+    }
 
     return NextResponse.json(GENERIC_OK);
 

@@ -11,6 +11,7 @@ import { writeFileSync, readFileSync, unlinkSync, mkdtempSync, rmdirSync } from 
 import { join }             from "path";
 import { tmpdir }           from "os";
 import { getClientIp }      from "@/lib/clientIp";
+import { readFormDataLimited, BodyTooLargeError } from "@/lib/bodyLimit";
 
 const PREMIUM_TOOLS = new Set(["protect-pdf", "compress-image", "unlock-pdf"]);
 const VALID_TYPES   = new Set([
@@ -21,10 +22,62 @@ const MAX_FILE_SIZE  = 20 * 1024 * 1024; // 20 MB per file
 const MAX_TOTAL_SIZE = 50 * 1024 * 1024; // 50 MB per request
 const MAX_FILES      = 20;
 
+// Tools taking one "file" vs several "files", and the formats each accepts
+const SINGLE_FILE_TOOLS = new Set(["pdf-to-word", "word-to-pdf", "compress-pdf", "split-pdf", "protect-pdf", "unlock-pdf", "compress-image"]);
+const MIN_FILES         = { "merge-pdf": 2, "image-to-pdf": 1 };
+const isPdf   = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name ?? "");
+const isDocx  = (f) => /\.docx$/i.test(f.name ?? "");
+const isImage = (f) => ["image/jpeg", "image/jpg", "image/png"].includes(f.type) || /\.(jpe?g|png)$/i.test(f.name ?? "");
+const FORMAT  = {
+  "pdf-to-word": [isPdf, "un fichier PDF"], "compress-pdf": [isPdf, "un fichier PDF"], "split-pdf": [isPdf, "un fichier PDF"],
+  "protect-pdf": [isPdf, "un fichier PDF"], "unlock-pdf": [isPdf, "un fichier PDF"], "merge-pdf": [isPdf, "des fichiers PDF"],
+  "word-to-pdf": [isDocx, "un document Word .docx (l'ancien format .doc n'est pas pris en charge)"],
+  "image-to-pdf": [isImage, "des images JPG ou PNG"], "compress-image": [isImage, "une image JPG ou PNG"],
+};
+
+const badRequest = (error, message) => NextResponse.json({ error, message }, { status: 400 });
+
+/** Checks the files a tool needs: presence, count, format. Returns a 400 response or null. */
+function validateFiles(type, formData) {
+  const isFile = (v) => v && typeof v !== "string";
+  const single = formData.get("file");
+  const many   = formData.getAll("files").filter(isFile);
+
+  if (SINGLE_FILE_TOOLS.has(type)) {
+    if (!isFile(single)) return badRequest("MISSING_FILE", "Aucun fichier reçu : ajoutez le fichier à convertir.");
+    if (many.length)     return badRequest("INVALID_FILES", "Cet outil traite un seul fichier à la fois.");
+  } else {
+    if (isFile(single))  return badRequest("INVALID_FILES", "Cet outil attend plusieurs fichiers (champ « files »).");
+    const min = MIN_FILES[type] ?? 1;
+    if (many.length < min) {
+      return badRequest("MISSING_FILE", min > 1 ? `Ajoutez au moins ${min} fichiers.` : "Aucun fichier reçu.");
+    }
+  }
+
+  const [accepts, label] = FORMAT[type];
+  const files = SINGLE_FILE_TOOLS.has(type) ? [single] : many;
+  const wrong = files.find((f) => !accepts(f));
+  if (wrong) return badRequest("INVALID_FORMAT", `Format non pris en charge (« ${wrong.name} ») : cet outil attend ${label}.`);
+
+  if (type === "protect-pdf" && !String(formData.get("password") ?? "")) {
+    return badRequest("MISSING_PASSWORD", "Indiquez le mot de passe à appliquer.");
+  }
+  return null;
+}
+
 // ─── POST handler ──────────────────────────────────────────────────────────
 export async function POST(request) {
   try {
-    const formData = await request.formData();
+    // Real bytes counted while reading (Content-Length may be missing or wrong)
+    let formData;
+    try {
+      formData = await readFormDataLimited(request, MAX_TOTAL_SIZE + 1024 * 1024);
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) {
+        return NextResponse.json({ error: "File too large (max 20 MB per file, 50 MB in total)" }, { status: 413 });
+      }
+      return badRequest("INVALID_FORM", "Formulaire illisible.");
+    }
     const type = formData.get("type");
 
     // ── Type validation (before consuming quota) ───────────────────────────
@@ -33,7 +86,7 @@ export async function POST(request) {
     }
 
     // ── File size validation (every file, and total) ──────────────────────
-    const allFiles = [formData.get("file"), ...formData.getAll("files")].filter(Boolean);
+    const allFiles = [formData.get("file"), ...formData.getAll("files")].filter((f) => f && typeof f !== "string");
     if (allFiles.length > MAX_FILES) {
       return NextResponse.json({ error: `Too many files (max ${MAX_FILES})` }, { status: 413 });
     }
@@ -41,6 +94,10 @@ export async function POST(request) {
     if (allFiles.some((f) => f.size > MAX_FILE_SIZE) || totalSize > MAX_TOTAL_SIZE) {
       return NextResponse.json({ error: "File too large (max 20 MB)" }, { status: 413 });
     }
+
+    // ── Required files, count and format (before consuming quota) ─────────
+    const invalid = validateFiles(type, formData);
+    if (invalid) return invalid;
 
     const session = await getServerSession(authOptions);
 
@@ -110,11 +167,32 @@ export async function POST(request) {
           : "Impossible de lire ce fichier Word : " + msg;
         return NextResponse.json({ error: userMsg }, { status: 422 });
       }
-      const { value: text } = extractResult;
+      // Tabs, non-breaking and control characters are not drawable with a standard font
+      const text = String(extractResult.value ?? "")
+        .replace(/\r\n?/g, "\n")
+        .replace(/\t/g, "    ")
+        .replace(/[   ]/g, " ")
+        .replace(/[\u0000-\u0009\u000B-\u001F\u007F​-‏﻿]/g, "");
       const lines = text.split("\n").filter(l => l.trim());
 
       const pdfDoc = await PDFDocument.create();
       const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      // Helvetica (WinAnsi) covers French and Western European accents, not Arabic,
+      // Cyrillic, Greek, Asian scripts or emoji: say so instead of failing the route
+      const unsupported = new Set();
+      for (const ch of new Set(text.replace(/\n/g, ""))) {
+        try { font.encodeText(ch); } catch { unsupported.add(ch); }
+      }
+      if (unsupported.size) {
+        const sample = [...unsupported].slice(0, 8).join(" ");
+        return NextResponse.json({
+          error: "UNSUPPORTED_CHARACTERS",
+          message: `Ce document contient des caractères que la conversion Word → PDF ne prend pas encore en charge (${sample}). ` +
+                   "Les accents français sont pris en charge, mais pas l'arabe, le cyrillique, le grec, les écritures asiatiques ni les emoji. " +
+                   "Exportez ce document en PDF depuis Word (Fichier > Enregistrer sous > PDF).",
+        }, { status: 422 });
+      }
       const fontSize = 11;
       const margin = 50;
       const pageWidth = 595;

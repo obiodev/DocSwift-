@@ -225,7 +225,7 @@ function ToolsInner() {
       const data     = await response.json();
       if (response.status===429||data.error==="LIMIT_REACHED") { setShowAd(true); setLoading(false); return; }
       if (data.error==="PREMIUM_REQUIRED") { setError(t('tools.premiumRequired')); setLoading(false); return; }
-      if (data.error) { setError(data.error); setLoading(false); return; }
+      if (data.error) { setError(data.message ?? data.error); setLoading(false); return; }
       if (!usage.isPro) {
         const key = "docswift_used_"+new Date().toISOString().slice(0,10);
         localStorage.setItem(key, String(parseInt(localStorage.getItem(key)??"0")+1));

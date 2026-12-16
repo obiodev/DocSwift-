@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions }      from "@/lib/auth";
 import { supabaseAdmin }    from "@/lib/supabase";
 import { normalizeCriteria } from "@/lib/hrCriteria";
-import { startRun, isStale } from "@/lib/hrRun";
+import { startRun, isStale, PROCESSING } from "@/lib/hrRun";
 
 // ── GET /api/hr/[id]/results ──────────────────────────────────────────────
 // Polled by the dashboard. Also resumes a run that died (redeploy, crash).
@@ -48,6 +48,7 @@ export async function GET(request, { params }) {
       resumed,
       share: job.share_token ? { token: job.share_token, company: job.share_company, shared_at: job.shared_at } : null,
     },
-    analyses: analyses ?? [],
+    // "processing" is internal (a run holds the CV): shown as pending
+    analyses: (analyses ?? []).map((a) => (a.status === PROCESSING ? { ...a, status: "pending" } : a)),
   });
 }

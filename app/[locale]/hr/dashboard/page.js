@@ -620,12 +620,24 @@ export default function HrDashboardPage() {
     if (!cvFiles.length || !activeJob) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      cvFiles.forEach(f => fd.append("files", f));
-      const r = await fetch(`/api/hr/${activeJob.id}/upload-cvs`, { method:"POST", body:fd });
-      const data = await r.json();
-      if (!r.ok) { alert(data.message ?? t.errUpload); return; }
-      setCvFiles([]);
+      // The server accepts 20 files / 50 MB per request: send the selection in batches
+      const batches = [];
+      let current = [], bytes = 0;
+      for (const f of cvFiles) {
+        if (current.length && (current.length >= 20 || bytes + f.size > 45 * 1024 * 1024)) { batches.push(current); current = []; bytes = 0; }
+        current.push(f); bytes += f.size;
+      }
+      if (current.length) batches.push(current);
+
+      for (const batch of batches) {
+        const fd = new FormData();
+        batch.forEach(f => fd.append("files", f));
+        const r = await fetch(`/api/hr/${activeJob.id}/upload-cvs`, { method:"POST", body:fd });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) { alert(data.message ?? t.errUpload); break; }
+        // Sent: drop them from the selection so a retry never uploads them twice
+        setCvFiles(prev => prev.filter(f => !batch.includes(f)));
+      }
       // Refresh job
       const r2 = await fetch(`/api/hr/${activeJob.id}/results`);
       if (r2.ok) { const d = await r2.json(); setActiveJob(d.job); setAnalyses(d.analyses ?? []); }

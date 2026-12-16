@@ -5,7 +5,7 @@ import { supabaseAdmin }    from "@/lib/supabase";
 import { getHrQuotaStatus } from "@/lib/hrSubscription";
 import { normalizeCriteria } from "@/lib/hrCriteria";
 import { audit }            from "@/lib/hrStorage";
-import { startRun, isStale } from "@/lib/hrRun";
+import { startRun, isStale, PROCESSING } from "@/lib/hrRun";
 
 // ── POST /api/hr/[id]/analyze — start (or resume) the screening ──────────
 export async function POST(request, { params }) {
@@ -30,19 +30,27 @@ export async function POST(request, { params }) {
     return NextResponse.json({ error: "GEMINI_KEY_MISSING", message: "Clé API IA non configurée." }, { status: 503 });
   }
 
+  // A live run owns the job: don't touch its rows. A stale one (heartbeat too old) is resumed.
+  if (job.status === "analyzing" && !isStale(job)) {
+    return NextResponse.json({ error: "ALREADY_ANALYZING" }, { status: 409 });
+  }
+
   // Errored CVs are retried only if their file is still available
-  const { data: retryable } = await supabaseAdmin
+  const { data: retryable, error: retryErr } = await supabaseAdmin
     .from("hr_cv_analyses")
     .select("id, storage_path, pdf_data")
     .eq("job_id", id)
     .eq("status", "error");
+  if (retryErr) return NextResponse.json({ error: "DB_ERROR" }, { status: 500 });
   const retryIds = (retryable ?? []).filter((r) => r.storage_path || r.pdf_data).map((r) => r.id);
 
-  const { count: pendingCount } = await supabaseAdmin
+  // "processing" left by a dead run counts as to-do: startRun puts it back in the queue
+  const { count: pendingCount, error: countErr } = await supabaseAdmin
     .from("hr_cv_analyses")
     .select("id", { count: "exact", head: true })
     .eq("job_id", id)
-    .eq("status", "pending");
+    .in("status", ["pending", PROCESSING]);
+  if (countErr) return NextResponse.json({ error: "DB_ERROR" }, { status: 500 });
   const toProcess = (pendingCount ?? 0) + retryIds.length;
   if (!toProcess) return NextResponse.json({ error: "NOTHING_TO_ANALYZE" }, { status: 400 });
 
@@ -57,20 +65,16 @@ export async function POST(request, { params }) {
     }, { status: 403 });
   }
 
-  // A live run owns the job: don't touch its rows
-  if (job.status === "analyzing" && !isStale(job)) {
-    return NextResponse.json({ error: "ALREADY_ANALYZING" }, { status: 409 });
-  }
-
   // Prepare rows BEFORE the run starts (it reads "pending" CVs immediately)
   if (retryIds.length) {
-    await supabaseAdmin.from("hr_cv_analyses").update({ status: "pending", error_msg: null }).in("id", retryIds);
+    const { error: resetErr } = await supabaseAdmin.from("hr_cv_analyses").update({ status: "pending", error_msg: null }).in("id", retryIds);
+    if (resetErr) return NextResponse.json({ error: "DB_ERROR" }, { status: 500 });
   }
   const { count: finished } = await supabaseAdmin
     .from("hr_cv_analyses")
     .select("id", { count: "exact", head: true })
     .eq("job_id", id)
-    .neq("status", "pending");
+    .not("status", "in", `(pending,${PROCESSING})`);
   await supabaseAdmin.from("hr_jobs").update({ analyzed_count: finished ?? 0 }).eq("id", id);
 
   let started;

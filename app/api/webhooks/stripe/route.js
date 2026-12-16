@@ -13,7 +13,14 @@ import {
 // Dedicated webhook for DocSwift HR (B2B). Kept separate from /api/stripe/webhook
 // (Academic) — only events tagged metadata.product === "hr" are processed here,
 // so this endpoint is safe even if both are pointed at the same Stripe events.
-const STATUS_MAP = { trialing: "trialing", active: "active", past_due: "past_due", canceled: "canceled" };
+// Stripe status → hr_subscriptions.status. past_due (Stripe still retrying the card)
+// keeps access, see HR_ACTIVE_STATUSES. Every other status — incomplete,
+// incomplete_expired, unpaid, paused, or one Stripe adds later — means no access,
+// so it maps to "canceled" (never to past_due, which would keep access open).
+const STATUS_MAP = {
+  trialing: "trialing", active: "active", past_due: "past_due", canceled: "canceled",
+  incomplete: "canceled", incomplete_expired: "canceled", unpaid: "canceled", paused: "canceled",
+};
 
 export async function POST(request) {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_HR_WEBHOOK_SECRET) {
@@ -88,7 +95,7 @@ export async function POST(request) {
 
       await upsertHrSub({
         email: cus.email, plan,
-        status: STATUS_MAP[s.status] ?? "past_due",
+        status: STATUS_MAP[s.status] ?? "canceled",
         stripeCustomerId: s.customer, stripeSubscriptionId: s.id,
         periodEnd: subPeriodEnd(s),
       });
