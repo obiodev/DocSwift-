@@ -28,7 +28,6 @@ const COPY = {
     revoke: "Révoquer", confirmRevoke: "Révoquer cette clé ? Les outils qui l'utilisent cesseront de fonctionner.", lastUsed: (d) => `utilisée le ${d}`, unused: "jamais utilisée",
     jobsTitle: "Vos analyses et leur identifiant pour l'API", jobsLead: "Les CV envoyés par l'API attendent que vous activiez le tri de l'analyse.", noJobs: "Aucune analyse.",
     indeedLead: "Les candidatures Indeed arrivent ici, avec leur CV. Elles attendent que vous activiez le tri de l'annonce.",
-    indeedOff: "Réception directe pas encore disponible : Indeed doit d'abord valider DocSwift comme partenaire. En attendant, publiez vos annonces sur Indeed depuis Zoho Recruit : les candidats arrivent dans Zoho, puis dans DocSwift.",
     indeedConnect: "Activer la réception Indeed", indeedUrl: "Adresse de réception, à indiquer dans votre flux d'annonces Indeed (indeed-apply-postUrl)",
     confirmIndeed: "Arrêter la réception des candidatures Indeed ? Les CV déjà reçus sont conservés.", indeedJobs: "Annonces Indeed", noIndeedJobs: "Aucune candidature reçue pour l'instant.",
     waiting: (n) => `${n} en attente`, descPh: "Collez la fiche de poste : elle sert à évaluer les CV.", cancel: "Annuler", errGeneric: "Une erreur est survenue.",
@@ -57,7 +56,6 @@ const COPY = {
     revoke: "Revoke", confirmRevoke: "Revoke this key? Tools using it will stop working.", lastUsed: (d) => `used on ${d}`, unused: "never used",
     jobsTitle: "Your jobs and their API ID", jobsLead: "CVs sent through the API wait until you turn screening on for the job.", noJobs: "No job yet.",
     indeedLead: "Indeed applications arrive here with their CV. They wait until you turn screening on for the job.",
-    indeedOff: "Direct reception is not available yet: Indeed must first approve DocSwift as a partner. Meanwhile, post your jobs to Indeed from Zoho Recruit: candidates arrive in Zoho, then in DocSwift.",
     indeedConnect: "Turn on Indeed reception", indeedUrl: "Reception address, to set in your Indeed job feed (indeed-apply-postUrl)",
     confirmIndeed: "Stop receiving Indeed applications? The CVs already received are kept.", indeedJobs: "Indeed jobs", noIndeedJobs: "No application received yet.",
     waiting: (n) => `${n} waiting`, descPh: "Paste the job description: CVs are assessed against it.", cancel: "Cancel", errGeneric: "Something went wrong.",
@@ -369,14 +367,14 @@ export default function IntegrationsDashboard() {
           )}
         </section>
 
-        {/* ── Indeed ── */}
-        <section style={card}>
+        {/* ── Indeed: hidden until direct reception is available ── */}
+        {(state.available.indeed || indeed || indeedJobs.length > 0) && <section style={card}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h2 style={{ fontSize: 18, fontWeight: 900, margin: 0 }}>Indeed</h2>
             {indeed ? <button style={{ ...btn(false), color: "#F87171" }} onClick={disconnectIndeed} disabled={!!busy}>{t.disconnect}</button>
               : state.available.indeed && <button style={btn(true)} onClick={connectIndeed} disabled={!!busy || !active}>{busy === "indeed" ? "…" : t.indeedConnect}</button>}
           </div>
-          <p style={{ color: state.available.indeed ? "#8892AA" : "#FCD34D", fontSize: 14, lineHeight: 1.55, margin: "10px 0 0" }}>{state.available.indeed ? t.indeedLead : t.indeedOff}</p>
+          <p style={{ color: "#8892AA", fontSize: 14, lineHeight: 1.55, margin: "10px 0 0" }}>{t.indeedLead}</p>
           {indeed?.post_url && (
             <div style={{ marginTop: 14 }}>
               <div style={{ fontSize: 12, color: "#8892AA", marginBottom: 4 }}>{t.indeedUrl}</div>
@@ -393,7 +391,7 @@ export default function IntegrationsDashboard() {
                 : <div style={{ border: "1px solid #1E2733", borderRadius: 12, overflow: "hidden" }}>{indeedJobs.map((j, i) => jobRow(j, i, false))}</div>}
             </>
           )}
-        </section>
+        </section>}
 
         {/* ── API keys ── */}
         <section style={card}>
