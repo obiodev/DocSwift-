@@ -61,6 +61,14 @@ const COPY = {
     resultsCount: (done, total) => `${done}/${total} analysés`,
     exportCsv: "⬇️ Export CSV",
     deleteBtn: "🗑 Supprimer",
+    selectBtn: "Sélectionner",
+    selectCancel: "Annuler",
+    selectAll: "Tout sélectionner",
+    selectNone: "Tout désélectionner",
+    selectedCount: n => `${n} sélectionnée${n > 1 ? "s" : ""}`,
+    confirmDeleteMany: (n, cvs) => `Supprimer définitivement ${n} analyse${n > 1 ? "s" : ""} (${cvs} CV) et tous les résultats des candidats ? Cette action est irréversible.`,
+    errDeleteMany: n => `${n} analyse${n > 1 ? "s n'ont" : " n'a"} pas pu être supprimée${n > 1 ? "s" : ""}. Réessayez.`,
+    deleting: "Suppression…",
     rerun: "🔄 Relancer",
     statRecommended: "Recommandés",
     statConsider: "À considérer",
@@ -132,6 +140,14 @@ const COPY = {
     resultsCount: (done, total) => `${done}/${total} analyzed`,
     exportCsv: "⬇️ Export CSV",
     deleteBtn: "🗑 Delete",
+    selectBtn: "Select",
+    selectCancel: "Cancel",
+    selectAll: "Select all",
+    selectNone: "Clear selection",
+    selectedCount: n => `${n} selected`,
+    confirmDeleteMany: (n, cvs) => `Permanently delete ${n} ${n > 1 ? "analyses" : "analysis"} (${cvs} CVs) and all candidate results? This action cannot be undone.`,
+    errDeleteMany: n => `${n} ${n > 1 ? "analyses" : "analysis"} could not be deleted. Please try again.`,
+    deleting: "Deleting…",
     rerun: "🔄 Run again",
     statRecommended: "Recommended",
     statConsider: "To consider",
@@ -203,6 +219,14 @@ const COPY = {
     resultsCount: (done, total) => `تم تحليل ${done}/${total}`,
     exportCsv: "⬇️ تصدير CSV",
     deleteBtn: "🗑 حذف",
+    selectBtn: "تحديد",
+    selectCancel: "إلغاء",
+    selectAll: "تحديد الكل",
+    selectNone: "إلغاء تحديد الكل",
+    selectedCount: n => `المحدد: ${n}`,
+    confirmDeleteMany: (n, cvs) => `هل تريد حذف التحليلات المحددة (${n}) وسيرها الذاتية (${cvs}) وجميع نتائج المرشحين نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.`,
+    errDeleteMany: n => `تعذّر حذف ${n} من التحليلات. يرجى المحاولة مرة أخرى.`,
+    deleting: "جارٍ الحذف…",
     rerun: "🔄 إعادة التشغيل",
     statRecommended: "موصى بهم",
     statConsider: "قيد النظر",
@@ -228,7 +252,7 @@ const COPY_V2 = {
     resumed: "L'analyse a été reprise là où elle s'était arrêtée.",
     downloadCv: "⬇ Télécharger le CV", cvNotKept: "CV non conservé : renvoyez le fichier pour pouvoir le télécharger.",
     cvErrors: { ZOHO_DISCONNECTED: "Reconnectez Zoho Recruit dans Intégrations pour télécharger ce CV.", FILE_NOT_KEPT: "Ce CV n'est plus disponible.", default: "Téléchargement impossible pour le moment." },
-    aiBusy: "L'IA est saturée. Les CV restants gardent leur place et l'analyse reprend toute seule dans quelques minutes.",
+    aiBusy: "L'IA a atteint sa limite du moment. Les CV restants gardent leur place et l'analyse reprend toute seule dès que la limite se libère.",
     screenTitle: "Tri des CV reçus", screenOn: "Activé : chaque nouveau CV reçu est analysé.", screenOff: "Désactivé : rien n'est analysé tant que vous n'activez pas le tri.",
     screenEnable: "Activer le tri", screenDisable: "Désactiver", screenDescPh: "Collez la fiche de poste : elle sert à évaluer les CV.",
     critTitle: "Critères de présélection",
@@ -275,7 +299,7 @@ const COPY_V2 = {
     resumed: "The analysis resumed where it had stopped.",
     downloadCv: "⬇ Download the CV", cvNotKept: "CV not kept: send the file again to be able to download it.",
     cvErrors: { ZOHO_DISCONNECTED: "Reconnect Zoho Recruit in Integrations to download this CV.", FILE_NOT_KEPT: "This CV is no longer available.", default: "The download is not possible right now." },
-    aiBusy: "The AI is overloaded. The remaining CVs keep their place and the analysis resumes by itself in a few minutes.",
+    aiBusy: "The AI has reached its current limit. The remaining CVs keep their place and the analysis resumes by itself once the limit clears.",
     screenTitle: "Screening of received CVs", screenOn: "On: every new CV received is analyzed.", screenOff: "Off: nothing is analyzed until you turn screening on.",
     screenEnable: "Turn screening on", screenDisable: "Turn off", screenDescPh: "Paste the job description: CVs are assessed against it.",
     critTitle: "Screening criteria",
@@ -322,7 +346,7 @@ const COPY_V2 = {
     resumed: "تم استئناف التحليل من حيث توقف.",
     downloadCv: "⬇ تنزيل السيرة الذاتية", cvNotKept: "السيرة الذاتية غير محفوظة: أعد إرسال الملف لتتمكن من تنزيله.",
     cvErrors: { ZOHO_DISCONNECTED: "أعد ربط Zoho Recruit في صفحة التكاملات لتنزيل هذه السيرة الذاتية.", FILE_NOT_KEPT: "لم تعد هذه السيرة الذاتية متاحة.", default: "التنزيل غير ممكن حاليًا." },
-    aiBusy: "الذكاء الاصطناعي مشغول. تحتفظ السير الذاتية المتبقية بمكانها ويُستأنف التحليل تلقائيًا بعد بضع دقائق.",
+    aiBusy: "بلغ الذكاء الاصطناعي حده الحالي. تحتفظ السير الذاتية المتبقية بمكانها ويُستأنف التحليل تلقائيًا عندما يصبح متاحًا.",
     screenTitle: "فرز السير الذاتية المستلمة", screenOn: "مفعّل: تُحلَّل كل سيرة ذاتية جديدة.", screenOff: "غير مفعّل: لا يُحلَّل أي شيء قبل أن تفعّل الفرز.",
     screenEnable: "تفعيل الفرز", screenDisable: "إيقاف", screenDescPh: "ألصق الوصف الوظيفي: تُقيَّم السير الذاتية على أساسه.",
     critTitle: "معايير الفرز",
@@ -459,6 +483,8 @@ export default function HrDashboardPage() {
   const [view, setView]     = useState("list");      // list | create | job
   const [jobs, setJobs]     = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [selected, setSelected] = useState(null);    // null = normal list, Set of job ids = selection mode
+  const [deleting, setDeleting] = useState(false);
 
   // ── New job form ─────────────────────────────────────────────────────────
   const [jobTitle, setJobTitle]       = useState("");
@@ -744,6 +770,31 @@ export default function HrDashboardPage() {
     loadJobs();
   };
 
+  // ── Delete several jobs from the list ────────────────────────────────────
+  const toggleSelected = (id) => setSelected(prev => {
+    const next = new Set(prev);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+
+  const deleteSelected = async () => {
+    const targets = jobs.filter(j => selected.has(j.id));
+    if (!targets.length || deleting) return;
+    if (!window.confirm(t.confirmDeleteMany(targets.length, targets.reduce((n, j) => n + (j.cv_count || 0), 0)))) return;
+    setDeleting(true);
+    const failed = new Set();
+    for (let i = 0; i < targets.length; i += 4) {
+      await Promise.all(targets.slice(i, i + 4).map(async (j) => {
+        const r = await fetch(`/api/hr/${j.id}`, { method:"DELETE" }).catch(() => null);
+        if (!r?.ok && r?.status !== 404) failed.add(j.id); // 404: already deleted
+      }));
+    }
+    setDeleting(false);
+    setSelected(failed.size ? failed : null); // the failed ones stay ticked
+    await loadJobs();
+    if (failed.size) alert(t.errDeleteMany(failed.size));
+  };
+
   // ── File drop handlers ───────────────────────────────────────────────────
   const handleDrop = (e) => {
     e.preventDefault(); dragRef.current = false;
@@ -878,12 +929,36 @@ export default function HrDashboardPage() {
               </button>
             </div>
           ) : (
+            <>
+            <div style={{ display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"flex-end",gap:10,marginBottom:14 }}>
+              {!selected ? (
+                <button className="btn" onClick={() => setSelected(new Set())} style={listBtn}>{t.selectBtn}</button>
+              ) : (
+                <>
+                  <span role="status" style={{ color:"#C9D1E0",fontSize:13,fontWeight:700,marginInlineEnd:"auto" }}>{t.selectedCount(selected.size)}</span>
+                  <button className="btn" disabled={deleting} style={listBtn}
+                    onClick={() => setSelected(selected.size === jobs.length ? new Set() : new Set(jobs.map(j => j.id)))}>
+                    {selected.size === jobs.length ? t.selectNone : t.selectAll}
+                  </button>
+                  <button className="btn" disabled={deleting} onClick={() => setSelected(null)} style={listBtn}>{t.selectCancel}</button>
+                  <button className="btn" disabled={deleting || !selected.size} onClick={deleteSelected}
+                    style={{ ...listBtn,background:"rgba(239,68,68,.12)",border:"1px solid rgba(239,68,68,.4)",color:"#FCA5A5",opacity:deleting || !selected.size ? .5 : 1 }}>
+                    {deleting ? t.deleting : `${t.deleteBtn} (${selected.size})`}
+                  </button>
+                </>
+              )}
+            </div>
             <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:16 }}>
               {jobs.map(job => (
                 <div key={job.id} className="job-card fade-in"
-                  style={{ background:"#0D1117",border:"1px solid #1E2733",borderRadius:16,padding:"20px 22px",cursor:"pointer" }}
-                  onClick={() => openJob(job)}>
+                  style={{ background:selected?.has(job.id) ? "rgba(249,115,22,.08)" : "#0D1117",border:`1px solid ${selected?.has(job.id) ? "#F97316" : "#1E2733"}`,borderRadius:16,padding:"20px 22px",cursor:"pointer" }}
+                  onClick={() => { if (!selected) openJob(job); else if (!deleting) toggleSelected(job.id); }}>
                   <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12 }}>
+                    {selected && (
+                      <input type="checkbox" checked={selected.has(job.id)} disabled={deleting} aria-label={job.title}
+                        onClick={e => e.stopPropagation()} onChange={() => toggleSelected(job.id)}
+                        style={{ width:18,height:18,margin:0,marginInlineEnd:10,accentColor:"#F97316",cursor:"pointer",flexShrink:0 }} />
+                    )}
                     <h3 style={{ fontSize:15,fontWeight:800,margin:0,flex:1,paddingRight:8 }}>{job.title}</h3>
                     <StatusBadge status={job.status} small />
                   </div>
@@ -897,12 +972,13 @@ export default function HrDashboardPage() {
                 </div>
               ))}
               {/* New analysis card */}
-              <div className="job-card" onClick={() => setView("create")}
+              {!selected && <div className="job-card" onClick={() => setView("create")}
                 style={{ background:"transparent",border:"2px dashed #1E2733",borderRadius:16,padding:"20px 22px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minHeight:110,color:"#4B5563" }}>
                 <span style={{ fontSize:28 }}>+</span>
                 <span style={{ fontSize:13,fontWeight:600 }}>{t.newAnalysisCard}</span>
-              </div>
+              </div>}
             </div>
+            </>
           )}
         </div>
       )}
@@ -1376,6 +1452,8 @@ function CriteriaEditor({ t, value, onChange, onSuggest, suggesting, message }) 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+const listBtn = { background:"transparent",border:"1px solid #1E2733",color:"#C9D1E0",padding:"9px 16px",borderRadius:10,fontSize:13,fontWeight:700 };
+
 function StatusBadge({ status, small }) {
   const locale = useLocale();
   const t = COPY[locale] ?? COPY.fr;

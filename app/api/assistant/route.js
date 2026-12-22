@@ -1,6 +1,6 @@
 import { NextResponse }     from "next/server";
 import { getServerSession } from "next-auth";
-import { generateWithFallback, GEMINI_FALLBACK_MODEL } from "@/lib/gemini";
+import { generateWithFallback, GEMINI_FALLBACK_MODEL, GEMINI_MODELS } from "@/lib/gemini";
 import { authOptions }      from "@/lib/auth";
 import { supabaseAdmin, getUsageToday, incrementUsage } from "@/lib/supabase";
 import { getHrQuotaStatus, HR_PLAN_LABELS } from "@/lib/hrSubscription";
@@ -88,7 +88,7 @@ export async function POST(request) {
 
     // Chat favours speed: light model first, the main model as backup
     const result = await generateWithFallback({
-      models: [process.env.GEMINI_ASSISTANT_MODEL || GEMINI_FALLBACK_MODEL, MODEL],
+      models: [process.env.GEMINI_ASSISTANT_MODEL || GEMINI_FALLBACK_MODEL, MODEL, ...GEMINI_MODELS],
       modelParams: {
         systemInstruction: buildSystemPrompt({ customer, locale }),
         generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } },

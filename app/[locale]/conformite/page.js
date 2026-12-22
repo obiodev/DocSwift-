@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
 
 // Facts only. Keep in sync with lib/legalTerms.js and lib/assistantKnowledge.js.
 const SUBPROCESSORS = [
-  ["Google (API Gemini)", "Analyse des CV par IA (offre API professionnelle : les contenus ne servent pas à entraîner les modèles)", "États-Unis et Union européenne"],
+  ["Google (API Gemini)", "Analyse des CV par IA (Google peut utiliser les contenus transmis pour améliorer ses produits)", "États-Unis et Union européenne"],
   ["Supabase", "Base de données et stockage temporaire des fichiers CV", "Union européenne (Irlande)"],
   ["Railway", "Hébergement de l’application", "Union européenne (Pays-Bas)"],
   ["Stripe", "Paiement et facturation des abonnements (aucune donnée de candidat)", "États-Unis et Union européenne"],
@@ -107,7 +107,7 @@ export default async function CompliancePage({ params }) {
           </table>
         </div>
         <p style={{ ...S.p, marginTop: 12 }}>
-          Les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types de la Commission européenne ou le cadre de protection des données UE–États-Unis, selon le prestataire. Les CV ne sont pas utilisés pour entraîner des modèles d’IA.
+          Les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types de la Commission européenne ou le cadre de protection des données UE–États-Unis, selon le prestataire. DocSwift n’entraîne aucun modèle d’IA avec les CV.
         </p>
 
         <h2 style={S.h2}>6. Durées de conservation</h2>
