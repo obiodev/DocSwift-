@@ -6,17 +6,17 @@ import { useLocale } from "next-intl";
 const COPY = {
   fr: {
     back: "← Tableau de bord", title: "Intégrations", guide: "Guide de connexion de chaque outil ↗",
-    subtitle: "Recevez et triez automatiquement les CV qui arrivent dans vos outils.",
+    subtitle: "Recevez les CV de vos outils et choisissez les annonces à trier.",
     loading: "Chargement…", needSub: "Un abonnement DocSwift HR actif est nécessaire pour connecter un outil.", seePlans: "Voir les offres",
     connectedOk: "Zoho Recruit est connecté. Activez le tri sur vos annonces ci-dessous.",
     errors: { state: "La session de connexion a expiré. Réessayez.", token: "Zoho a refusé la connexion. Réessayez avec un compte administrateur.", denied: "Connexion annulée.", access_denied: "Accès refusé dans Zoho." },
-    zohoLead: "Les nouveaux candidats de vos annonces sont importés toutes les 10 minutes. Le score revient dans la fiche candidat (champs, tag et note).",
+    zohoLead: "Vous choisissez les annonces à trier. Leurs nouveaux candidats sont importés toutes les 10 minutes. Le score revient dans la fiche candidat (champs, tag et note).",
     notConfigured: "Le connecteur Zoho n'est pas encore activé sur ce serveur (ZOHO_CLIENT_ID manquant).",
     connect: "Connecter Zoho Recruit", reconnect: "Reconnecter", disconnect: "Déconnecter", syncNow: "Synchroniser maintenant", syncing: "Synchronisation…",
     confirmDisconnect: "Déconnecter Zoho Recruit ? Le tri automatique s'arrête sur toutes les annonces. Les résultats déjà obtenus sont conservés.",
     status: { connected: "Connecté", error: "Erreur", disconnected: "Déconnecté" },
     lastSync: (d) => `Dernière synchro : ${d}`, never: "jamais",
-    autoTitle: "Prise en charge automatique", autoOn: "Activée : chaque annonce Zoho ouverte est triée automatiquement, avec des critères proposés par l'IA (à ajuster si besoin). Une annonce que vous désactivez reste désactivée.", autoOff: "Désactivée : activez le tri annonce par annonce ci-dessous.",
+    autoTitle: "Trier toutes les annonces automatiquement (optionnel)", autoOn: "Activé : chaque nouvelle annonce Zoho ouverte est triée sans action de votre part. Une annonce que vous désactivez reste désactivée.", autoOff: "Désactivé : rien ne démarre seul. Vous choisissez les annonces à trier dans la liste ci-dessous.",
     openings: "Annonces Zoho", noOpenings: "Aucune annonce trouvée dans Zoho Recruit.", refresh: "Actualiser",
     on: "Tri activé", off: "Tri désactivé", enable: "Activer le tri", disable: "Désactiver",
     counts: (cv, done) => `${cv} CV · ${done} analysés`, criteria: (n) => n ? `${n} critère${n > 1 ? "s" : ""}` : "Aucun critère : à définir", editCriteria: "Critères et résultats →",
@@ -26,21 +26,26 @@ const COPY = {
     keyLabel: "Nom de la clé (ex. Make – Teamtailor)", createKey: "Créer une clé API", noKeys: "Aucune clé pour l'instant.",
     keyOnce: "Copiez ces valeurs maintenant : elles ne s'afficheront plus.", key: "Clé API", secret: "Secret de signature des webhooks", copy: "Copier", copied: "Copié ✓", done: "J'ai copié",
     revoke: "Révoquer", confirmRevoke: "Révoquer cette clé ? Les outils qui l'utilisent cesseront de fonctionner.", lastUsed: (d) => `utilisée le ${d}`, unused: "jamais utilisée",
-    jobsTitle: "Identifiants de vos analyses (pour l'API)", noJobs: "Aucune analyse.", errGeneric: "Une erreur est survenue.",
+    jobsTitle: "Vos analyses et leur identifiant pour l'API", jobsLead: "Les CV envoyés par l'API attendent que vous activiez le tri de l'analyse.", noJobs: "Aucune analyse.",
+    indeedLead: "Les candidatures Indeed arrivent ici, avec leur CV. Elles attendent que vous activiez le tri de l'annonce.",
+    indeedOff: "Réception directe pas encore disponible : Indeed doit d'abord valider DocSwift comme partenaire. En attendant, publiez vos annonces sur Indeed depuis Zoho Recruit : les candidats arrivent dans Zoho, puis dans DocSwift.",
+    indeedConnect: "Activer la réception Indeed", indeedUrl: "Adresse de réception, à indiquer dans votre flux d'annonces Indeed (indeed-apply-postUrl)",
+    confirmIndeed: "Arrêter la réception des candidatures Indeed ? Les CV déjà reçus sont conservés.", indeedJobs: "Annonces Indeed", noIndeedJobs: "Aucune candidature reçue pour l'instant.",
+    waiting: (n) => `${n} en attente`, descPh: "Collez la fiche de poste : elle sert à évaluer les CV.", cancel: "Annuler", errGeneric: "Une erreur est survenue.",
   },
   en: {
     back: "← Dashboard", title: "Integrations", guide: "How to connect each tool ↗",
-    subtitle: "Automatically receive and screen the CVs arriving in your tools.",
+    subtitle: "Receive the CVs from your tools and choose which jobs to screen.",
     loading: "Loading…", needSub: "An active DocSwift HR subscription is required to connect a tool.", seePlans: "See plans",
     connectedOk: "Zoho Recruit is connected. Turn screening on for your job openings below.",
     errors: { state: "The connection session expired. Try again.", token: "Zoho refused the connection. Try again with an admin account.", denied: "Connection cancelled.", access_denied: "Access denied in Zoho." },
-    zohoLead: "New candidates of your job openings are imported every 10 minutes. The score goes back to the candidate record (fields, tag and note).",
+    zohoLead: "You choose the job openings to screen. Their new candidates are imported every 10 minutes. The score goes back to the candidate record (fields, tag and note).",
     notConfigured: "The Zoho connector is not enabled on this server yet (ZOHO_CLIENT_ID missing).",
     connect: "Connect Zoho Recruit", reconnect: "Reconnect", disconnect: "Disconnect", syncNow: "Sync now", syncing: "Syncing…",
     confirmDisconnect: "Disconnect Zoho Recruit? Automatic screening stops on every job opening. Existing results are kept.",
     status: { connected: "Connected", error: "Error", disconnected: "Disconnected" },
     lastSync: (d) => `Last sync: ${d}`, never: "never",
-    autoTitle: "Automatic screening", autoOn: "On: every open Zoho job opening is screened automatically, with AI-suggested criteria (adjust them if needed). An opening you turn off stays off.", autoOff: "Off: turn screening on opening by opening below.",
+    autoTitle: "Screen every opening automatically (optional)", autoOn: "On: every new open Zoho job opening is screened without any action from you. An opening you turn off stays off.", autoOff: "Off: nothing starts by itself. You choose the openings to screen in the list below.",
     openings: "Zoho job openings", noOpenings: "No job opening found in Zoho Recruit.", refresh: "Refresh",
     on: "Screening on", off: "Screening off", enable: "Turn screening on", disable: "Turn off",
     counts: (cv, done) => `${cv} CVs · ${done} screened`, criteria: (n) => n ? `${n} criteri${n > 1 ? "a" : "on"}` : "No criteria yet", editCriteria: "Criteria and results →",
@@ -50,7 +55,12 @@ const COPY = {
     keyLabel: "Key name (e.g. Make – Teamtailor)", createKey: "Create an API key", noKeys: "No key yet.",
     keyOnce: "Copy these values now: they won't be shown again.", key: "API key", secret: "Webhook signing secret", copy: "Copy", copied: "Copied ✓", done: "I copied them",
     revoke: "Revoke", confirmRevoke: "Revoke this key? Tools using it will stop working.", lastUsed: (d) => `used on ${d}`, unused: "never used",
-    jobsTitle: "Your job IDs (for the API)", noJobs: "No job yet.", errGeneric: "Something went wrong.",
+    jobsTitle: "Your jobs and their API ID", jobsLead: "CVs sent through the API wait until you turn screening on for the job.", noJobs: "No job yet.",
+    indeedLead: "Indeed applications arrive here with their CV. They wait until you turn screening on for the job.",
+    indeedOff: "Direct reception is not available yet: Indeed must first approve DocSwift as a partner. Meanwhile, post your jobs to Indeed from Zoho Recruit: candidates arrive in Zoho, then in DocSwift.",
+    indeedConnect: "Turn on Indeed reception", indeedUrl: "Reception address, to set in your Indeed job feed (indeed-apply-postUrl)",
+    confirmIndeed: "Stop receiving Indeed applications? The CVs already received are kept.", indeedJobs: "Indeed jobs", noIndeedJobs: "No application received yet.",
+    waiting: (n) => `${n} waiting`, descPh: "Paste the job description: CVs are assessed against it.", cancel: "Cancel", errGeneric: "Something went wrong.",
   },
 };
 
@@ -81,6 +91,7 @@ export default function IntegrationsDashboard() {
   const [newKey, setNewKey] = useState(null);
   const [copied, setCopied] = useState("");
   const [jobs, setJobs] = useState([]);
+  const [descFor, setDescFor] = useState(null);    // { id, text }: job description asked before turning on
 
   useEffect(() => {
     if (sessionStatus === "unauthenticated") signIn(undefined, { callbackUrl: window.location.pathname });
@@ -121,6 +132,9 @@ export default function IntegrationsDashboard() {
   }
 
   const zoho = state.connections.find((c) => c.provider === "zoho_recruit");
+  const indeed = state.connections.find((c) => c.provider === "indeed" && c.status !== "disconnected");
+  const indeedJobs = jobs.filter((j) => j.source === "indeed");
+  const apiJobs = jobs.filter((j) => j.source !== "indeed" && j.source !== "zoho_recruit");
   const zohoOn = zoho && zoho.status !== "disconnected";
   const active = !!sub?.active;
 
@@ -151,6 +165,67 @@ export default function IntegrationsDashboard() {
     if (!r.ok) setBanner({ ok: false, text: data.message || t.errGeneric });
     await loadOpenings();
   });
+
+  // Jobs fed by Indeed or the API: the recruiter turns screening on
+  const setScreening = (job, enabled, description) => act(`job-${job.id}`, async () => {
+    const r = await fetch(`/api/hr/${job.id}/screening`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled, description }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (data.error === "DESCRIPTION_REQUIRED") { setDescFor({ id: job.id, text: "" }); return; }
+    if (!r.ok) { setBanner({ ok: false, text: data.message || t.errGeneric }); return; }
+    setDescFor(null); await load();
+  });
+
+  const connectIndeed = () => act("indeed", async () => {
+    const r = await fetch("/api/integrations/indeed", { method: "POST" });
+    if (!r.ok) { setBanner({ ok: false, text: t.errGeneric }); return; }
+    await load();
+  });
+
+  const disconnectIndeed = () => {
+    if (!confirm(t.confirmIndeed)) return;
+    act("indeed", async () => { await fetch("/api/integrations/indeed", { method: "DELETE" }); await load(); });
+  };
+
+  const jobRow = (j, i, withId) => {
+    const on = !!j.sync_enabled, waiting = Math.max(j.cv_count - j.analyzed_count, 0);
+    return (
+      <div key={j.id} style={{ padding: "11px 16px", borderTop: i ? "1px solid #1E2733" : "none", fontSize: 13 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ minWidth: 200, flex: 1 }}>
+            <a href={`${prefix}/hr/dashboard?job=${j.id}`} style={{ color: "#F0F4FF", fontWeight: 700, textDecoration: "none" }}>{j.title}</a>
+            <div style={{ color: "#6B7A99", fontSize: 12.5, marginTop: 2 }}>
+              {t.counts(j.cv_count, j.analyzed_count)}{!on && waiting > 0 && <b style={{ color: "#FCD34D" }}> · {t.waiting(waiting)}</b>}
+            </div>
+            {withId && (
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}>
+                <code dir="ltr" style={{ color: "#8892AA", fontSize: 12 }}>{j.id}</code>
+                <button style={{ ...btn(false), padding: "3px 9px", fontSize: 12 }} onClick={() => copy(j.id, j.id)}>{copied === j.id ? t.copied : t.copy}</button>
+              </div>
+            )}
+          </div>
+          <span style={{ fontSize: 12, fontWeight: 700, color: on ? "#22C55E" : "#6B7A99" }}>{on ? t.on : t.off}</span>
+          {descFor?.id !== j.id && (
+            <button style={{ ...btn(!on), padding: "6px 12px" }} disabled={!!busy || (!on && !active)}
+              onClick={() => (!on && !j.has_description ? setDescFor({ id: j.id, text: "" }) : setScreening(j, !on))}>
+              {busy === `job-${j.id}` ? "…" : on ? t.disable : t.enable}
+            </button>
+          )}
+        </div>
+        {descFor?.id === j.id && (
+          <div style={{ marginTop: 10 }}>
+            <textarea rows={5} maxLength={8000} autoFocus aria-label={t.descPh} placeholder={t.descPh} value={descFor.text} onChange={(e) => setDescFor({ id: j.id, text: e.target.value })}
+              style={{ ...input, width: "100%", boxSizing: "border-box", resize: "vertical", fontFamily: "inherit" }} />
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <button style={{ ...btn(true), opacity: descFor.text.trim() ? 1 : 0.5 }} disabled={!!busy || !descFor.text.trim()} onClick={() => setScreening(j, true, descFor.text)}>{busy === `job-${j.id}` ? "…" : t.enable}</button>
+              <button style={btn(false)} onClick={() => setDescFor(null)}>{t.cancel}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const setAuto = (value) => act("auto", async () => {
     const r = await fetch("/api/integrations/zoho", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ auto_enable: value }) });
@@ -294,6 +369,32 @@ export default function IntegrationsDashboard() {
           )}
         </section>
 
+        {/* ── Indeed ── */}
+        <section style={card}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <h2 style={{ fontSize: 18, fontWeight: 900, margin: 0 }}>Indeed</h2>
+            {indeed ? <button style={{ ...btn(false), color: "#F87171" }} onClick={disconnectIndeed} disabled={!!busy}>{t.disconnect}</button>
+              : state.available.indeed && <button style={btn(true)} onClick={connectIndeed} disabled={!!busy || !active}>{busy === "indeed" ? "…" : t.indeedConnect}</button>}
+          </div>
+          <p style={{ color: state.available.indeed ? "#8892AA" : "#FCD34D", fontSize: 14, lineHeight: 1.55, margin: "10px 0 0" }}>{state.available.indeed ? t.indeedLead : t.indeedOff}</p>
+          {indeed?.post_url && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ fontSize: 12, color: "#8892AA", marginBottom: 4 }}>{t.indeedUrl}</div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <code dir="ltr" style={{ ...input, flex: 1, minWidth: 0, overflowX: "auto", whiteSpace: "nowrap" }}>{indeed.post_url}</code>
+                <button style={btn(false)} onClick={() => copy(indeed.post_url, "indeed")}>{copied === "indeed" ? t.copied : t.copy}</button>
+              </div>
+            </div>
+          )}
+          {(indeed || indeedJobs.length > 0) && (
+            <>
+              <h3 style={{ fontSize: 14, fontWeight: 800, margin: "20px 0 8px" }}>{t.indeedJobs}</h3>
+              {!indeedJobs.length ? <p style={{ color: "#6B7A99", fontSize: 13, margin: 0 }}>{t.noIndeedJobs}</p>
+                : <div style={{ border: "1px solid #1E2733", borderRadius: 12, overflow: "hidden" }}>{indeedJobs.map((j, i) => jobRow(j, i, false))}</div>}
+            </>
+          )}
+        </section>
+
         {/* ── API keys ── */}
         <section style={card}>
           <h2 style={{ fontSize: 18, fontWeight: 900, margin: 0 }}>{t.apiTitle}</h2>
@@ -334,19 +435,9 @@ export default function IntegrationsDashboard() {
           )}
 
           <h3 style={{ fontSize: 14, fontWeight: 800, margin: "22px 0 8px" }}>{t.jobsTitle}</h3>
-          {!jobs.length ? <p style={{ color: "#6B7A99", fontSize: 13, margin: 0 }}>{t.noJobs}</p> : (
-            <div style={{ border: "1px solid #1E2733", borderRadius: 12, overflow: "hidden" }}>
-              {jobs.slice(0, 20).map((j, i) => (
-                <div key={j.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "9px 16px", borderTop: i ? "1px solid #1E2733" : "none", flexWrap: "wrap", fontSize: 13 }}>
-                  <span style={{ fontWeight: 600 }}>{j.title}</span>
-                  <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <code dir="ltr" style={{ color: "#8892AA", fontSize: 12 }}>{j.id}</code>
-                    <button style={{ ...btn(false), padding: "4px 10px" }} onClick={() => copy(j.id, j.id)}>{copied === j.id ? t.copied : t.copy}</button>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <p style={{ color: "#6B7A99", fontSize: 12.5, margin: "0 0 10px" }}>{t.jobsLead}</p>
+          {!apiJobs.length ? <p style={{ color: "#6B7A99", fontSize: 13, margin: 0 }}>{t.noJobs}</p>
+            : <div style={{ border: "1px solid #1E2733", borderRadius: 12, overflow: "hidden" }}>{apiJobs.slice(0, 50).map((j, i) => jobRow(j, i, true))}</div>}
         </section>
       </div>
     </div>

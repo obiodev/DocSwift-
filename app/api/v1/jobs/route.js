@@ -9,12 +9,13 @@ export async function GET(request) {
   const { auth, error } = await requireApiKey(request);
   if (error) return error;
   const { data } = await supabaseAdmin
-    .from("hr_jobs").select("id, title, source, external_id, cv_count, analyzed_count, status, created_at")
+    .from("hr_jobs").select("id, title, source, external_id, sync_enabled, cv_count, analyzed_count, status, created_at")
     .eq("user_email", auth.email).order("created_at", { ascending: false }).limit(100);
   return NextResponse.json({ data: data ?? [] });
 }
 
 // ── POST /api/v1/jobs — { title, description, criteria?, language?, external_id? } ──
+// Screening stays off (sync_enabled: false) until the recruiter turns it on in DocSwift.
 // With external_id, the call is idempotent: the existing job is returned.
 export async function POST(request) {
   const { auth, error } = await requireApiKey(request);
@@ -27,7 +28,7 @@ export async function POST(request) {
 
   if (externalId) {
     const { data: existing } = await supabaseAdmin
-      .from("hr_jobs").select("id, title, criteria, language, created_at")
+      .from("hr_jobs").select("id, title, criteria, language, sync_enabled, created_at")
       .eq("user_email", auth.email).eq("source", "api").eq("external_id", externalId).maybeSingle();
     if (existing) return NextResponse.json({ data: existing, existing: true });
   }
@@ -37,7 +38,7 @@ export async function POST(request) {
     user_email: auth.email, title, description, criteria,
     language: ["fr", "en", "ar"].includes(body.language) ? body.language : "fr",
     source: "api", external_id: externalId,
-  }).select("id, title, criteria, language, created_at").single();
+  }).select("id, title, criteria, language, sync_enabled, created_at").single();
   if (dbErr) return apiError(500, "DB_ERROR", "Création impossible.");
   await audit({ jobId: data.id, actor: `api:${auth.keyId}`, action: "job_created", detail: { criteria, source: "api" } });
   return NextResponse.json({ data }, { status: 201 });

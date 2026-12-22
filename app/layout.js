@@ -137,7 +137,7 @@ const jsonLd = {
         {
           "@type": "Question",
           "name": "Les données de mes candidats sont-elles sécurisées ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Le fichier du CV est effacé dès la fin de son analyse. Seuls le score et la synthèse restent dans votre espace, et vous pouvez les supprimer à tout moment." },
+          "acceptedAnswer": { "@type": "Answer", "text": "Le fichier du CV reste téléchargeable depuis le rapport pendant 90 jours, puis il est effacé. Vous pouvez supprimer une analyse et ses fichiers à tout moment." },
         },
         {
           "@type": "Question",

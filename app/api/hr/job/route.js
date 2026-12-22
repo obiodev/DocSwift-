@@ -51,11 +51,12 @@ export async function GET() {
 
   const { data, error } = await supabaseAdmin
     .from("hr_jobs")
-    .select("id, title, cv_count, analyzed_count, status, created_at")
+    .select("id, title, description, source, sync_enabled, cv_count, analyzed_count, status, created_at")
     .eq("user_email", session.user.email)
     .order("created_at", { ascending: false })
     .limit(50);
 
   if (error) return NextResponse.json({ error: "DB_ERROR" }, { status: 500 });
-  return NextResponse.json(data ?? []);
+  // The description itself is not needed in the list
+  return NextResponse.json((data ?? []).map(({ description, ...j }) => ({ ...j, has_description: !!description?.trim() })));
 }

@@ -26,6 +26,8 @@ export async function POST(request, { params }) {
   if (job.user_email !== session.user.email) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   if (job.cv_count === 0) return NextResponse.json({ error: "NO_CVS" }, { status: 400 });
 
+  if (!job.description?.trim()) return NextResponse.json({ error: "DESCRIPTION_REQUIRED", message: "Ajoutez d'abord la fiche de poste dans Intégrations." }, { status: 400 });
+
   if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) {
     return NextResponse.json({ error: "GEMINI_KEY_MISSING", message: "Clé API IA non configurée." }, { status: 503 });
   }

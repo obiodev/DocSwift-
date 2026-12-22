@@ -2,7 +2,7 @@ import { supabaseAdmin }  from "@/lib/supabase";
 import { requireHrUser, json } from "@/lib/integrations/http";
 import { getIntegration } from "@/lib/integrations/store";
 import { normalizeCriteria } from "@/lib/hrCriteria";
-import { syncOne }        from "@/lib/integrations/index";
+import { syncOne, setScreening }        from "@/lib/integrations/index";
 import { listJobOpenings, enableJobOpening, PROVIDER } from "@/lib/integrations/zoho";
 
 async function connected(email) {
@@ -46,8 +46,9 @@ export async function POST(request) {
   if (!externalId) return json({ error: "MISSING_EXTERNAL_ID" }, 400);
 
   if (body.enabled === false) {
-    await supabaseAdmin.from("hr_jobs").update({ sync_enabled: false })
-      .eq("user_email", email).eq("source", PROVIDER).eq("external_id", externalId);
+    const { data: job } = await supabaseAdmin.from("hr_jobs").select("id")
+      .eq("user_email", email).eq("source", PROVIDER).eq("external_id", externalId).maybeSingle();
+    if (job) await setScreening(job, false, { actor: email });
     return json({ external_id: externalId, enabled: false });
   }
 

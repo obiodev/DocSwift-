@@ -23,7 +23,7 @@ export async function GET(request) {
 
   try {
     const integration = await completeOAuth(state.email, { code: params.get("code"), accountsServer: params.get("accounts-server"), language: state.locale });
-    // First sync right away (open openings linked, CVs imported), in the background
+    // First sync right away, in the background: only openings the recruiter turned on
     import("@/lib/integrations/index")
       .then((m) => m.syncOne(integration))
       .catch((err) => console.error("[zoho/callback] first sync:", err.message));

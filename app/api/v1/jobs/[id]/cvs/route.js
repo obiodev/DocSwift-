@@ -10,7 +10,8 @@ import { readFormDataLimited, readJsonLimited, base64DecodedSize, BodyTooLargeEr
 const MAX_MULTIPART_BYTES = MAX_CV_BYTES + 512 * 1024;                          // file + form fields
 const MAX_JSON_BYTES      = Math.ceil((MAX_CV_BYTES * 4) / 3) + 64 * 1024;      // base64 of 5 MB + fields
 
-// ── POST /api/v1/jobs/{id}/cvs — sends one CV; screening starts by itself ──
+// ── POST /api/v1/jobs/{id}/cvs — sends one CV ──
+// It is screened right away if the recruiter turned screening on for the job, else it waits.
 // multipart/form-data: file, external_id?, callback_url?
 // application/json:    { file_url | file_base64 + filename, external_id?, callback_url? }
 export async function POST(request, { params }) {
@@ -19,7 +20,7 @@ export async function POST(request, { params }) {
   const { id } = await params;
 
   const { data: job } = await supabaseAdmin
-    .from("hr_jobs").select("id, user_email, title").eq("id", id).maybeSingle();
+    .from("hr_jobs").select("id, user_email, title, sync_enabled").eq("id", id).maybeSingle();
   if (!job || job.user_email !== auth.email) return apiError(404, "JOB_NOT_FOUND", "Analyse introuvable.");
 
   const quota = await getHrQuotaStatus(auth.email);
@@ -75,6 +76,6 @@ export async function POST(request, { params }) {
   if (!result.duplicate) {
     await audit({ jobId: id, cvId: result.id, actor: `api:${auth.keyId}`, action: "cvs_uploaded", detail: { count: 1, source: "api" } });
   }
-  const run = await kickRun(id, `api:${auth.keyId}`);
+  const run = job.sync_enabled ? await kickRun(id, `api:${auth.keyId}`) : "waiting_activation";
   return NextResponse.json({ data: { id: result.id, status: "pending", duplicate: result.duplicate, run } }, { status: result.duplicate ? 200 : 202 });
 }

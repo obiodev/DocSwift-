@@ -129,7 +129,7 @@ const COPY = {
     faqTitle:"Questions fréquentes",
     faq: [
       { q:"Combien de CVs peut-on analyser simultanément ?", a:"Jusqu'à 100 CVs par analyse, dans la limite du quota mensuel de votre plan." },
-      { q:"Les données de mes candidats sont-elles sécurisées ?", a:"Le fichier PDF est effacé dès que son analyse est terminée. Seuls le score et la synthèse restent dans votre espace, et vous pouvez supprimer une analyse à tout moment. Les coordonnées (email, téléphone, liens) sont masquées avant l'envoi à l'IA, et les CVs ne servent pas à entraîner de modèle." },
+      { q:"Les données de mes candidats sont-elles sécurisées ?", a:"Le fichier du CV reste téléchargeable depuis le rapport pendant 90 jours, puis il est effacé. Vous pouvez supprimer une analyse et ses fichiers à tout moment. Les coordonnées (email, téléphone, liens) sont masquées avant l'envoi à l'IA, et les CVs ne servent pas à entraîner de modèle." },
       { q:"Puis-je exporter les résultats d'analyse ?", a:"Oui, export CSV/Excel disponible sur tous les plans." },
       { q:"L'IA prend-elle la décision à ma place ?", a:"Non. DocSwift HR classe et justifie, vous décidez. L'IA ne tient compte ni de l'âge, ni du genre, ni de l'origine : uniquement des compétences et de l'expérience au regard du poste. Le score est une aide au tri, pas un verdict." },
       { q:"Comment fonctionne la facturation ?", a:"Paiement mensuel par carte via Stripe. Annulation à tout moment, sans frais ni engagement." },
@@ -214,7 +214,7 @@ const COPY = {
     faqTitle:"Frequently asked questions",
     faq: [
       { q:"How many CVs can be analyzed at once?", a:"Up to 100 CVs per analysis, within your plan's monthly quota." },
-      { q:"Is my candidates' data secure?", a:"The PDF file is deleted as soon as its analysis is complete. Only the score and summary remain in your workspace, and you can delete an analysis at any time. Contact details (email, phone, links) are masked before being sent to the AI, and CVs are not used to train any model." },
+      { q:"Is my candidates' data secure?", a:"The CV file can be downloaded from the report for 90 days, then it is deleted. You can delete an analysis and its files at any time. Contact details (email, phone, links) are masked before being sent to the AI, and CVs are not used to train any model." },
       { q:"Can I export the analysis results?", a:"Yes, CSV/Excel export is available on all plans." },
       { q:"Does the AI make the decision for me?", a:"No. DocSwift HR ranks and explains, you decide. The AI does not take age, gender or origin into account: only skills and experience relative to the role. The score is a screening aid, not a verdict." },
       { q:"How does billing work?", a:"Monthly card payment via Stripe. Cancel anytime, with no fees or commitment." },
@@ -299,7 +299,7 @@ const COPY = {
     faqTitle:"الأسئلة الشائعة",
     faq: [
       { q:"كم سيرة ذاتية يمكن تحليلها في آن واحد؟", a:"حتى 100 سيرة ذاتية لكل تحليل، ضمن الحصة الشهرية لباقتك." },
-      { q:"هل بيانات المرشحين لديّ آمنة؟", a:"يُحذف ملف PDF فور انتهاء تحليله. لا يبقى في مساحتك سوى الدرجة والملخص، ويمكنك حذف أي تحليل في أي وقت. تُخفى بيانات الاتصال (البريد الإلكتروني، الهاتف، الروابط) قبل إرسالها إلى الذكاء الاصطناعي، ولا تُستخدم السير الذاتية لتدريب أي نموذج." },
+      { q:"هل بيانات المرشحين لديّ آمنة؟", a:"يبقى ملف السيرة الذاتية قابلًا للتنزيل من التقرير لمدة 90 يومًا ثم يُحذف. ويمكنك حذف أي تحليل وملفاته في أي وقت. تُخفى بيانات الاتصال (البريد الإلكتروني، الهاتف، الروابط) قبل إرسالها إلى الذكاء الاصطناعي، ولا تُستخدم السير الذاتية لتدريب أي نموذج." },
       { q:"هل يمكنني تصدير نتائج التحليل؟", a:"نعم، التصدير بصيغة CSV/Excel متاح في جميع الباقات." },
       { q:"هل يتخذ الذكاء الاصطناعي القرار بدلًا مني؟", a:"لا. يرتّب DocSwift HR ويبرّر، وأنت من يقرّر. لا يأخذ الذكاء الاصطناعي في الاعتبار العمر ولا الجنس ولا الأصل: فقط المهارات والخبرة بالنسبة إلى الوظيفة. الدرجة أداة مساعدة على الفرز، وليست حكمًا نهائيًا." },
       { q:"كيف تتم الفوترة؟", a:"دفع شهري بالبطاقة عبر Stripe. إلغاء في أي وقت، دون رسوم أو التزام." },

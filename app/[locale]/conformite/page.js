@@ -23,7 +23,7 @@ const SUBPROCESSORS = [
 ];
 
 const RETENTION = [
-  ["Fichier du CV (PDF, Word)", "Effacé dès que son analyse a réussi. En cas d’échec, conservé pour permettre de relancer l’analyse, jusqu’à la suppression de l’analyse par le client."],
+  ["Fichier du CV (PDF, Word)", "Conservé pour être téléchargé depuis le rapport, puis effacé 90 jours après sa réception. Un CV importé de Zoho Recruit est effacé dès que son analyse a réussi : l’original reste dans Zoho. Un CV en attente ou en échec est conservé pour être analysé, jusqu’à la suppression de l’analyse par le client."],
   ["CV de l’essai gratuit sans compte", "Non conservé : analysé puis oublié."],
   ["Résultats (score, synthèse, verdicts par critère)", "Conservés dans l’espace du client jusqu’à ce qu’il supprime l’analyse (bouton « Supprimer »)."],
   ["Décisions du recruteur et journal d’audit", "Conservés avec l’analyse et supprimés avec elle."],

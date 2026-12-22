@@ -29,14 +29,14 @@ const COPY = {
     endpoints: [
       ["GET", "/jobs", "Liste vos analyses (annonces)."],
       ["POST", "/jobs", "Crée une analyse : title, description, criteria[], language, external_id."],
-      ["POST", "/jobs/{id}/cvs", "Ajoute un CV (multipart file, ou JSON file_url / file_base64). Options : external_id, callback_url. L'analyse démarre automatiquement."],
+      ["POST", "/jobs/{id}/cvs", "Ajoute un CV (multipart file, ou JSON file_url / file_base64). Options : external_id, callback_url. Le CV est analysé si le tri est activé pour l'annonce, sinon il attend (run: waiting_activation)."],
       ["GET", "/cvs/{id}", "Résultat d'un CV : status, score, summary, strengths, weaknesses, criteria."],
     ],
     sigTitle: "Vérifier la signature du webhook (Node.js)",
     securityTitle: "Sécurité et données",
     security: [
       "Les jetons Zoho et les secrets sont chiffrés (AES-256-GCM). Les clés API ne sont stockées que sous forme d'empreinte.",
-      "Le CV est supprimé de nos serveurs après l'analyse ; l'original reste dans votre outil.",
+      "Le CV reste téléchargeable depuis le rapport pendant 90 jours, puis il est effacé. Ceux de Zoho Recruit sont effacés dès la fin de l'analyse : l'original reste dans Zoho.",
       "Les URL de callback et de fichier doivent être en https et publiques.",
       "Chaque décision du recruteur est journalisée (transparence, AI Act).",
     ],
@@ -69,14 +69,14 @@ const COPY = {
     endpoints: [
       ["GET", "/jobs", "Lists your jobs."],
       ["POST", "/jobs", "Creates a job: title, description, criteria[], language, external_id."],
-      ["POST", "/jobs/{id}/cvs", "Adds a CV (multipart file, or JSON file_url / file_base64). Options: external_id, callback_url. Screening starts automatically."],
+      ["POST", "/jobs/{id}/cvs", "Adds a CV (multipart file, or JSON file_url / file_base64). Options: external_id, callback_url. The CV is screened if screening is on for the job, otherwise it waits (run: waiting_activation)."],
       ["GET", "/cvs/{id}", "One CV's result: status, score, summary, strengths, weaknesses, criteria."],
     ],
     sigTitle: "Verify the webhook signature (Node.js)",
     securityTitle: "Security and data",
     security: [
       "Zoho tokens and secrets are encrypted (AES-256-GCM). API keys are stored as hashes only.",
-      "The CV is deleted from our servers after screening; the original stays in your tool.",
+      "The CV can be downloaded from the report for 90 days, then it is deleted. CVs from Zoho Recruit are deleted right after screening: the original stays in Zoho.",
       "Callback and file URLs must be public https URLs.",
       "Every recruiter decision is logged (transparency, AI Act).",
     ],
@@ -92,7 +92,7 @@ curl -X POST https://getdocswift.com/api/v1/jobs \\
   -d '{"title":"Commercial terrain","description":"...","external_id":"zoho-788106000001275130",
        "criteria":[{"label":"Expérience en prospection terrain","weight":3,"must":true}]}'
 
-# 2. Send each CV — screening starts by itself
+# 2. Turn screening on for this job in DocSwift HR → Integrations, then send each CV
 curl -X POST https://getdocswift.com/api/v1/jobs/JOB_ID/cvs \\
   -H "Authorization: Bearer dsk_live_xxx" \\
   -F "file=@cv.pdf" -F "external_id=application-123" \\

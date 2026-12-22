@@ -12,7 +12,7 @@ export async function DELETE() {
 
 // ── PATCH /api/integrations/zoho — API names of the custom fields to fill ──
 // body: { fields: { score, status, summary, link } } — empty string = don't write it
-// or   { auto_enable: boolean } — link every open Zoho job opening automatically
+// or   { auto_enable: boolean } — opt in to screening every open job opening (off by default)
 export async function PATCH(request) {
   const { email, error } = await requireHrUser();
   if (error) return error;
@@ -22,7 +22,7 @@ export async function PATCH(request) {
   const body = await request.json().catch(() => ({}));
   // Auto mode only: { auto_enable: boolean }
   if (typeof body.auto_enable === "boolean" && !body.fields) {
-    await saveIntegration(email, PROVIDER, { config: { ...integration.config, auto_enable: body.auto_enable }, status: integration.status });
+    await saveIntegration(email, PROVIDER, { config: { ...integration.config, auto_screen: body.auto_enable }, status: integration.status });
     return json({ auto_enable: body.auto_enable });
   }
   const fields = {};

@@ -226,6 +226,11 @@ const COPY_V2 = {
     dropHint: "PDF ou Word (.docx) · PDF scannés acceptés · Max 5 MB/fichier · 100 CVs max",
     progressLine: (done, total) => `${done} / ${total} CVs analysés`,
     resumed: "L'analyse a été reprise là où elle s'était arrêtée.",
+    downloadCv: "⬇ Télécharger le CV", cvNotKept: "CV non conservé : renvoyez le fichier pour pouvoir le télécharger.",
+    cvErrors: { ZOHO_DISCONNECTED: "Reconnectez Zoho Recruit dans Intégrations pour télécharger ce CV.", FILE_NOT_KEPT: "Ce CV n'est plus disponible.", default: "Téléchargement impossible pour le moment." },
+    aiBusy: "L'IA est saturée. Les CV restants gardent leur place et l'analyse reprend toute seule dans quelques minutes.",
+    screenTitle: "Tri des CV reçus", screenOn: "Activé : chaque nouveau CV reçu est analysé.", screenOff: "Désactivé : rien n'est analysé tant que vous n'activez pas le tri.",
+    screenEnable: "Activer le tri", screenDisable: "Désactiver", screenDescPh: "Collez la fiche de poste : elle sert à évaluer les CV.",
     critTitle: "Critères de présélection",
     critHint: "Le score est calculé à partir de ces critères : chaque verdict est justifié par un extrait du CV. Sans critère, l'IA évalue l'adéquation globale.",
     critSuggest: "✨ Suggérer avec l'IA",
@@ -268,6 +273,11 @@ const COPY_V2 = {
     dropHint: "PDF or Word (.docx) · Scanned PDFs accepted · Max 5 MB/file · 100 CVs max",
     progressLine: (done, total) => `${done} / ${total} CVs analyzed`,
     resumed: "The analysis resumed where it had stopped.",
+    downloadCv: "⬇ Download the CV", cvNotKept: "CV not kept: send the file again to be able to download it.",
+    cvErrors: { ZOHO_DISCONNECTED: "Reconnect Zoho Recruit in Integrations to download this CV.", FILE_NOT_KEPT: "This CV is no longer available.", default: "The download is not possible right now." },
+    aiBusy: "The AI is overloaded. The remaining CVs keep their place and the analysis resumes by itself in a few minutes.",
+    screenTitle: "Screening of received CVs", screenOn: "On: every new CV received is analyzed.", screenOff: "Off: nothing is analyzed until you turn screening on.",
+    screenEnable: "Turn screening on", screenDisable: "Turn off", screenDescPh: "Paste the job description: CVs are assessed against it.",
     critTitle: "Screening criteria",
     critHint: "The score is computed from these criteria: every verdict is backed by an excerpt of the CV. Without criteria, the AI assesses overall fit.",
     critSuggest: "✨ Suggest with AI",
@@ -310,6 +320,11 @@ const COPY_V2 = {
     dropHint: "PDF أو Word (.docx) · تُقبل ملفات PDF الممسوحة ضوئيًا · 5 ميغابايت كحد أقصى لكل ملف · 100 سيرة ذاتية كحد أقصى",
     progressLine: (done, total) => `تم تحليل ${done} / ${total} سيرة ذاتية`,
     resumed: "تم استئناف التحليل من حيث توقف.",
+    downloadCv: "⬇ تنزيل السيرة الذاتية", cvNotKept: "السيرة الذاتية غير محفوظة: أعد إرسال الملف لتتمكن من تنزيله.",
+    cvErrors: { ZOHO_DISCONNECTED: "أعد ربط Zoho Recruit في صفحة التكاملات لتنزيل هذه السيرة الذاتية.", FILE_NOT_KEPT: "لم تعد هذه السيرة الذاتية متاحة.", default: "التنزيل غير ممكن حاليًا." },
+    aiBusy: "الذكاء الاصطناعي مشغول. تحتفظ السير الذاتية المتبقية بمكانها ويُستأنف التحليل تلقائيًا بعد بضع دقائق.",
+    screenTitle: "فرز السير الذاتية المستلمة", screenOn: "مفعّل: تُحلَّل كل سيرة ذاتية جديدة.", screenOff: "غير مفعّل: لا يُحلَّل أي شيء قبل أن تفعّل الفرز.",
+    screenEnable: "تفعيل الفرز", screenDisable: "إيقاف", screenDescPh: "ألصق الوصف الوظيفي: تُقيَّم السير الذاتية على أساسه.",
     critTitle: "معايير الفرز",
     critHint: "يُحتسب التقييم من هذه المعايير: كل حكم مدعوم بمقتطف من السيرة الذاتية. بدون معايير، يقيّم الذكاء الاصطناعي الملاءمة العامة.",
     critSuggest: "✨ اقتراح بالذكاء الاصطناعي",
@@ -464,6 +479,9 @@ export default function HrDashboardPage() {
   const [sharing, setSharing]         = useState(false);
   const [copied, setCopied]           = useState(false);
   const [resumedMsg, setResumedMsg]   = useState(false);
+  const [screening, setScreening]     = useState(false); // on/off request in progress
+  const [screenDesc, setScreenDesc]   = useState("");
+  const [downloading, setDownloading] = useState(null);  // cv id
 
   // ── Active job ──────────────────────────────────────────────────────────
   const [activeJob, setActiveJob]   = useState(null);  // full job object
@@ -530,7 +548,7 @@ export default function HrDashboardPage() {
     setActiveJob(job);
     setAnalyses([]);
     setCvFiles([]);
-    setEditCrit(null); setCritMsg(""); setResumedMsg(false); setDetailRow(null); setNotes({});
+    setEditCrit(null); setCritMsg(""); setResumedMsg(false); setDetailRow(null); setNotes({}); setScreenDesc("");
     if (job.status === "analyzing") {
       setAnalyzing(true);
       startPolling(job.id);
@@ -676,6 +694,40 @@ export default function HrDashboardPage() {
     } catch { setAnalyzing(false); alert(t.errNetworkShort); }
   };
 
+  // ── Screening of the CVs received by Zoho, Indeed or the API: on / off ───
+  const toggleScreening = async (enabled) => {
+    setScreening(true);
+    try {
+      const r = await fetch(`/api/hr/${activeJob.id}/screening`, { method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ enabled, description:screenDesc }) });
+      if (!r.ok) { alert(t.errAnalyze); return; }
+      const r2 = await fetch(`/api/hr/${activeJob.id}/results`);
+      if (!r2.ok) return;
+      const data = await r2.json();
+      setActiveJob(data.job); setAnalyses(data.analyses ?? []);
+      if (data.job.status === "analyzing") { setAnalyzing(true); startPolling(activeJob.id); }
+    } catch { alert(t.errNetworkShort); }
+    finally { setScreening(false); }
+  };
+
+  // ── Download one CV ──────────────────────────────────────────────────────
+  const downloadCv = async (a) => {
+    setDownloading(a.id);
+    try {
+      const r = await fetch(`/api/hr/cv/${a.id}/file`);
+      if (!r.ok) {
+        const { error } = await r.json().catch(() => ({}));
+        alert(t.cvErrors[error] ?? t.cvErrors.default); return;
+      }
+      const name = r.headers.get("content-disposition")?.match(/filename\*=UTF-8''(\S+)/)?.[1];
+      const url = URL.createObjectURL(await r.blob());
+      const link = Object.assign(document.createElement("a"), { href:url, download:name ? decodeURIComponent(name) : a.filename });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch { alert(t.errNetworkShort); }
+    finally { setDownloading(null); }
+  };
+
   // ── Export CSV ───────────────────────────────────────────────────────────
   const exportCSV = () => {
     if (!activeJob) return;
@@ -712,6 +764,8 @@ export default function HrDashboardPage() {
 
   const pendingCount = analyses.filter(a => a.status === "pending").length;
   const errorCount   = analyses.filter(a => a.status === "error").length;
+
+  const needsDescription = !!activeJob && !(activeJob.description?.trim() || activeJob.has_description);
 
   // ── Progress ─────────────────────────────────────────────────────────────
   const progress = activeJob
@@ -914,6 +968,29 @@ export default function HrDashboardPage() {
             </div>
           )}
 
+          {/* ── SCREENING ON / OFF (jobs fed by Zoho, Indeed or the API) ── */}
+          {activeJob.source && activeJob.source !== "manual" && (
+            <div style={{ background:"#0D1117",border:`1px solid ${activeJob.sync_enabled ? "#1E2733" : "rgba(249,115,22,.4)"}`,borderRadius:20,padding:"18px 24px",marginBottom:24 }}>
+              <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap" }}>
+                <div style={{ flex:1,minWidth:220 }}>
+                  <h3 style={{ fontSize:14,fontWeight:800,margin:0,color:"#C0CBE0" }}>{t.screenTitle}</h3>
+                  <p style={{ fontSize:13,color:"#8892AA",margin:"4px 0 0" }}>{activeJob.sync_enabled ? t.screenOn : t.screenOff}</p>
+                </div>
+                <button className="btn" onClick={() => toggleScreening(!activeJob.sync_enabled)}
+                  disabled={screening || (!activeJob.sync_enabled && needsDescription && !screenDesc.trim())}
+                  style={{ background:activeJob.sync_enabled ? "transparent" : "linear-gradient(135deg,#F97316,#EA580C)",color:activeJob.sync_enabled ? "#C0CBE0" : "#fff",
+                    border:activeJob.sync_enabled ? "1px solid #1E2733" : "none",padding:"10px 22px",borderRadius:10,fontSize:13,fontWeight:700,
+                    opacity:screening || (!activeJob.sync_enabled && needsDescription && !screenDesc.trim()) ? .5 : 1 }}>
+                  {screening ? "…" : activeJob.sync_enabled ? t.screenDisable : t.screenEnable}
+                </button>
+              </div>
+              {!activeJob.sync_enabled && needsDescription && (
+                <textarea rows={5} maxLength={8000} value={screenDesc} onChange={e => setScreenDesc(e.target.value)} placeholder={t.screenDescPh} aria-label={t.screenDescPh}
+                  style={{ width:"100%",boxSizing:"border-box",marginTop:14,background:"#07090F",border:"1px solid #1E2733",borderRadius:10,padding:"10px 12px",color:"#F0F4FF",fontSize:13,fontFamily:"inherit",resize:"vertical" }} />
+              )}
+            </div>
+          )}
+
           {/* ── CRITERIA ── */}
           <div style={{ background:"#0D1117",border:"1px solid #1E2733",borderRadius:20,padding:"20px 24px",marginBottom:24 }}>
             {editCrit ? (
@@ -1021,6 +1098,7 @@ export default function HrDashboardPage() {
               <p style={{ color:"#6B7A99",fontSize:12,marginTop:10,margin:"10px 0 0" }}>
                 {t.progressLine(activeJob.analyzed_count, activeJob.cv_count)}
               </p>
+              {activeJob.ai_busy && <p role="status" style={{ color:"#FCD34D",fontSize:13,margin:"10px 0 0" }}>{t.aiBusy}</p>}
             </div>
           )}
 
@@ -1137,6 +1215,14 @@ export default function HrDashboardPage() {
                         {detailRow === a.id && (
                           <tr>
                             <td colSpan={6} style={{ padding:"16px 22px 20px",background:"#060911",borderBottom:"1px solid #1E2733" }}>
+                              <div style={{ marginBottom:14 }}>
+                                {a.has_file ? (
+                                  <button className="btn" disabled={downloading === a.id} onClick={() => downloadCv(a)}
+                                    style={{ background:"rgba(59,130,246,.1)",color:"#60A5FA",border:"1px solid rgba(59,130,246,.3)",padding:"7px 14px",borderRadius:8,fontSize:12,fontWeight:800,opacity:downloading===a.id?.6:1 }}>
+                                    {downloading === a.id ? "…" : t.downloadCv}
+                                  </button>
+                                ) : a.has_file === false && <span style={{ color:"#6B7A99",fontSize:12 }}>{t.cvNotKept}</span>}
+                              </div>
                               {a.read_mode === "vision" && (
                                 <div style={{ fontSize:11,color:"#93C5FD",marginBottom:10 }}>🔎 {t.readVision}</div>
                               )}
