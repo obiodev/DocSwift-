@@ -53,7 +53,7 @@ const COPY = {
     dropHere: "Glissez vos CVs ici",
     dropHint: "PDF uniquement · Max 5 MB/fichier · 100 CVs max",
     uploading: "Upload…",
-    uploadBtn: (n) => `⬆️ Uploader ${n} CV${n>1?"s":""}`,
+    uploadBtn: (n) => `⬆️ Envoyer et analyser ${n} CV${n>1?"s":""}`,
     analyzeBtn: (n) => `🔍 Analyser ${n} CV${n>1?"s":""} →`,
     analyzing: "Analyse en cours…",
     progressLine: (done, total) => `${done} / ${total} CVs analysés · Gemini 1.5 Flash`,
@@ -124,7 +124,7 @@ const COPY = {
     dropHere: "Drop your CVs here",
     dropHint: "PDF only · Max 5 MB/file · 100 CVs max",
     uploading: "Uploading…",
-    uploadBtn: (n) => `⬆️ Upload ${n} CV${n>1?"s":""}`,
+    uploadBtn: (n) => `⬆️ Upload and analyze ${n} CV${n>1?"s":""}`,
     analyzeBtn: (n) => `🔍 Analyze ${n} CV${n>1?"s":""} →`,
     analyzing: "Analysis in progress…",
     progressLine: (done, total) => `${done} / ${total} CVs analyzed · Gemini 1.5 Flash`,
@@ -195,7 +195,7 @@ const COPY = {
     dropHere: "اسحب سيرك الذاتية وأفلتها هنا",
     dropHint: "ملفات PDF فقط · 5 ميغابايت كحد أقصى لكل ملف · 100 سيرة ذاتية كحد أقصى",
     uploading: "جارٍ الرفع…",
-    uploadBtn: (n) => `⬆️ رفع ${n} سيرة ذاتية`,
+    uploadBtn: (n) => `⬆️ رفع وتحليل ${n} سيرة ذاتية`,
     analyzeBtn: (n) => `🔍 تحليل ${n} سيرة ذاتية ←`,
     analyzing: "جارٍ التحليل…",
     progressLine: (done, total) => `تم تحليل ${done} / ${total} سيرة ذاتية · Gemini 1.5 Flash`,
@@ -629,6 +629,7 @@ export default function HrDashboardPage() {
   const uploadCVs = async () => {
     if (!cvFiles.length || !activeJob) return;
     setUploading(true);
+    let sent = 0;
     try {
       // The server accepts 20 files / 50 MB per request: send the selection in batches
       const batches = [];
@@ -647,21 +648,26 @@ export default function HrDashboardPage() {
         if (!r.ok) { alert(data.message ?? t.errUpload); break; }
         // Sent: drop them from the selection so a retry never uploads them twice
         setCvFiles(prev => prev.filter(f => !batch.includes(f)));
+        sent += batch.length;
       }
       // Refresh job
       const r2 = await fetch(`/api/hr/${activeJob.id}/results`);
       if (r2.ok) { const d = await r2.json(); setActiveJob(d.job); setAnalyses(d.analyses ?? []); }
     } catch { alert(t.errNetworkShort); }
     finally { setUploading(false); }
+    // Screening starts on its own once the CVs are in: no second click to forget
+    if (sent > 0) await startAnalysis({ auto: true });
   };
 
   // ── Start analysis ───────────────────────────────────────────────────────
-  const startAnalysis = async () => {
+  const startAnalysis = async ({ auto = false } = {}) => {
     if (!activeJob) return;
     setAnalyzing(true);
     try {
       const r = await fetch(`/api/hr/${activeJob.id}/analyze`, { method:"POST" });
-      const data = await r.json();
+      const data = await r.json().catch(() => ({}));
+      // A run already in progress picks up the new CVs by itself: just follow it
+      if (auto && data.error === "ALREADY_ANALYZING") { startPolling(activeJob.id); return; }
       if (!r.ok) {
         alert(data.message ?? (data.error === "NOTHING_TO_ANALYZE" ? t.errNothing : t.errAnalyze));
         setAnalyzing(false); return;
@@ -992,7 +998,7 @@ export default function HrDashboardPage() {
                   </button>
                 )}
                 {pendingCount > 0 && !analyzing && (
-                  <button className="btn" onClick={startAnalysis}
+                  <button className="btn" onClick={() => startAnalysis()}
                     style={{ background:"linear-gradient(135deg,#F97316,#EA580C)",color:"#fff",border:"none",padding:"11px 28px",borderRadius:10,fontSize:14,fontWeight:700 }}>
                     {t.analyzeBtn(pendingCount)}
                   </button>
@@ -1042,7 +1048,7 @@ export default function HrDashboardPage() {
                       {sharing ? "…" : t.shareBtn}
                     </button>
                     {errorCount > 0 && (
-                      <button className="btn" onClick={startAnalysis} disabled={analyzing}
+                      <button className="btn" onClick={() => startAnalysis()} disabled={analyzing}
                         style={{ background:"rgba(59,130,246,.1)",color:"#60A5FA",border:"1px solid rgba(59,130,246,.25)",padding:"8px 18px",borderRadius:8,fontSize:13,fontWeight:700 }}>
                         {t.retryErrors(errorCount)}
                       </button>
